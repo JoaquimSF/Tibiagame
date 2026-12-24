@@ -2,7 +2,7 @@
 // Sem CONFIG ou sem internet, o jogo segue com o que está guardado no aparelho.
 const Rede = (() => {
   // Vem do console do Firebase. Não é segredo: quem protege os dados são as regras.
-  const CONFIG = null;
+  const CONFIG = { apiKey: 'AIzaSyCd_w10apWQ-0nsumC3IRFGWfCDjy02nqE', authDomain: 'tibiajogoos.firebaseapp.com', projectId: 'tibiajogoos', appId: '1:489111793229:web:6bf4da09531119e90cf604' };
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', VALE = 60000;
   const lembrar = f => { let p; return () => p ??= f().catch(e => { p = null; throw e; }); };
   const app = lembrar(async () => (await import(`${SDK}firebase-app.js`)).initializeApp(CONFIG));
