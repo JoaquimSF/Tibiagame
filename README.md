@@ -1,5 +1,7 @@
 # Que item é esse?
 
+Jogar: https://joaquimsf.github.io/Tibiagame/
+
 Jogos de adivinhação do mundo de Tibia, numa lan house de 2005: item, monstro, preço, mapa e quatro desafios que mudam todo dia.
 
 - `site/` é o site inteiro, sem etapa de montagem. Tudo que entra na `main` passa pelos testes e vai para o ar sozinho.
