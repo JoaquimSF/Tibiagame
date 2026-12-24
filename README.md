@@ -2,7 +2,7 @@
 
 Jogar: https://tibiajogos.netlify.app/
 
-Jogos de adivinhação do mundo de Tibia, numa lan house de 2005, em homenagem ao RubinOT: item, monstro, preço, mapa e outfit do Tibia, relíquias, outfits e perguntas do RubinOT, e quatro desafios que mudam todo dia.
+Jogos de adivinhação do mundo de Tibia, numa lan house de 2005, em homenagem ao RubinOT: item, monstro, preço, mapa e outfit do Tibia, relíquias, outfits e perguntas do RubinOT, e oito desafios que mudam todo dia, quatro deles no Caderno Rubinot.
 
 - `site/` é o site inteiro, sem etapa de montagem. Tudo que entra na `main` passa pelos testes e vai para o ar sozinho.
 - `netlify.toml` deixa o mesmo repositório pronto para o Netlify: importe o projeto pelo GitHub e publique, sem preencher nada.

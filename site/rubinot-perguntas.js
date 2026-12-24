@@ -1,4 +1,5 @@
 // Perguntas sobre o RubinOT, escritas à mão a partir da RubinOT Wiki (24/12/2026). Usa RUBINOT de rubinot.js.
+// Pergunta nova entra no fim da lista: o número dela é a posição, e a Prova do dia é sorteada por ela.
 // [nível, pergunta, certa, três erradas, o que contar depois, item da figura]
 const PERGUNTAS = (() => {
   const LISTA = [

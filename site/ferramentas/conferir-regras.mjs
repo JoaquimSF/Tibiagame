@@ -57,7 +57,7 @@ await ve('semana maior', 'ok', gravar(S, { ...a, pontos: 300 }));
 await ve('dia bom', 'ok', gravar(`diarios/${hoje}/${eu}`, { apelido: 'teste-regras', fila: 25, pontos: 25 }));
 await ve('mudar nota do dia', 0, gravar(`diarios/${hoje}/${eu}`, { apelido: 'teste-regras', fila: 100, pontos: 100 }));
 await ve('tirar nota do dia', 0, gravar(`diarios/${hoje}/${eu}`, { apelido: 'teste-regras', monstro: 100, pontos: 100 }));
-await ve('somar outro desafio', 'ok', gravar(`diarios/${hoje}/${eu}`, { apelido: 'teste-regras', fila: 25, monstro: 100, pontos: 125 }));
+await ve('somar outro desafio', 'ok', gravar(`diarios/${hoje}/${eu}`, { apelido: 'teste-regras', fila: 25, monstro: 100, prova: 60, pontos: 185 }));
 await ve('recado bom', 'ok', gravar('recados/teste-regras', rec));
 const l = [await ler('recados/teste-regras'), await ler('recados'), await ler(`ranking/${T}/nomes`), await ler(`semanas/${segunda(0)}/${T}`)];
 if (String(l) !== '403,403,200,200') { ruins++; console.log('ERRADO leitura', l); }

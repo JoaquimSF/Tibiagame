@@ -44,9 +44,11 @@ service cloud.firestore {
 
     match /diarios/{data}/nomes/{uid} {
       function diaValido(d) {
-        return d.keys().hasOnly(['apelido', 'monstro', 'lugar', 'grupos', 'fila', 'pontos', 'quando']) && apelidoValido(d) && d.quando == request.time
+        return d.keys().hasOnly(['apelido', 'monstro', 'lugar', 'grupos', 'fila', 'reliquia', 'bau', 'tempo', 'prova', 'pontos', 'quando']) && apelidoValido(d) && d.quando == request.time
           && notaValida(d, 'monstro') && notaValida(d, 'lugar') && notaValida(d, 'grupos') && notaValida(d, 'fila')
-          && d.pontos == nota(d, 'monstro') + nota(d, 'lugar') + nota(d, 'grupos') + nota(d, 'fila');
+          && notaValida(d, 'reliquia') && notaValida(d, 'bau') && notaValida(d, 'tempo') && notaValida(d, 'prova')
+          && d.pontos == nota(d, 'monstro') + nota(d, 'lugar') + nota(d, 'grupos') + nota(d, 'fila')
+            + nota(d, 'reliquia') + nota(d, 'bau') + nota(d, 'tempo') + nota(d, 'prova');
       }
       allow read: if true;
       // Só o dia de hoje, com folga para os fusos e para quem termina depois da meia-noite.
@@ -54,7 +56,8 @@ service cloud.firestore {
         && dataValida(data)
         && dia(data) < request.time + duration.value(14, 'h') && dia(data) > request.time - duration.value(38, 'h')
         && diaValido(request.resource.data)
-        && (resource == null || (mantem('monstro') && mantem('lugar') && mantem('grupos') && mantem('fila')));
+        && (resource == null || (mantem('monstro') && mantem('lugar') && mantem('grupos') && mantem('fila')
+          && mantem('reliquia') && mantem('bau') && mantem('tempo') && mantem('prova')));
     }
 
     // Ninguém lê pelo site: os recados aparecem só no console do Firebase.

@@ -2,15 +2,15 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, String(v)) };
-const { ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios } = new Function('localStorage', `${['itens', 'criaturas', 'lugares', 'rubinot', 'outfits', 'rubinot-perguntas', 'regras', 'diarios-dados', 'diarios-regras'].map(f => readFileSync(new URL(`${f}.js`, import.meta.url), 'utf8')).join('\n')}
-return { ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios }`)(localStorage);
+const { RUBINOT, ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios } = new Function('localStorage', `${['itens', 'criaturas', 'lugares', 'rubinot', 'outfits', 'rubinot-perguntas', 'regras', 'diarios-dados', 'diarios-regras'].map(f => readFileSync(new URL(`${f}.js`, import.meta.url), 'utf8')).join('\n')}
+return { RUBINOT, ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios }`)(localStorage);
 const data = n => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), abrir = (t, n) => Diarios.abrir(t, data(n));
 
 assert.equal(Diarios.edicao('2026-12-24'), 1); assert.equal(Diarios.edicao('2027-01-01'), 9);
 assert(CRIATURAS.every(c => FICHAS[c.id]?.length === 3)); assert(LIGACOES.length > 30);
 
 // Um ano de desafios: todos se resolvem, e a mesma data dá sempre o mesmo
-const vistos = { monstro: [], lugar: [], grupos: [], fila: [] };
+const vistos = { monstro: [], lugar: [], grupos: [], fila: [], reliquia: [], bau: [], tempo: [], prova: [] };
 for (let n = -3; n < 365; n++) {
   memoria.clear();
   for (const t of Diarios.TIPOS) {
@@ -24,6 +24,11 @@ for (let n = -3; n < 365; n++) {
       p.certo.forEach(g => p.jogar(g.ids));
     }
     if (t === 'fila') { const v = p.certo.map(p.pergunta.valor); assert(v.length === 6 && v.every((x, i) => !i || x / v[i - 1] >= 1.25), String(v)); p.jogar(p.certo.map(c => c.id)); }
+    if (t === 'bau') { assert.equal(new Set(p.mesa).size, 16); const cabe = (nome, id) => { const i = RUBINOT.find(x => x.id === id), g = p.certo.find(x => x.nome === nome); return i.origem === nome || (!nome.match(/\d|Linked/) && RUBINOT.find(x => x.id === g.ids[0]).tipo === i.tipo); };
+      p.certo.forEach(g => g.ids.forEach(id => assert.deepEqual(p.certo.filter(o => cabe(o.nome, id)).map(o => o.nome), [g.nome]))); p.certo.forEach(g => p.jogar(g.ids)); }
+    if (t === 'tempo') { const v = p.certo.map(p.pergunta.valor); assert(v.length === 6 && v.every((x, i) => !i || x - v[i - 1] >= 45), String(v)); p.jogar(p.certo.map(c => c.id)); }
+    if (t === 'reliquia') p.jogar(p.certo.nome);
+    if (t === 'prova') { assert.equal(new Set(p.certo.map(q => q.id)).size, 5); p.certo.forEach(q => { assert.equal(new Set(q.opcoes).size, 4); p.jogar(q.nome); }); }
     if (t === 'monstro') { assert.equal(CRIATURAS.filter(c => abrir(t, n).avaliar(c.id).marca === 'vvvvv').length, 1, p.certo.nome); p.jogar(p.certo.id); }
     if (t === 'lugar') p.jogar([p.certo.x + 20, p.certo.y - 20]);
     assert(p.acabou && p.acertou, `${t} ${n}`);
@@ -34,7 +39,7 @@ assert(new Set(vistos.monstro.slice(4, 104)).size >= 99); assert.equal(new Set(v
 
 // Acervo novo não muda desafio já publicado
 { const de = t => { const c = Diarios.abrir(t, '2026-12-24').certo; return c.id ?? c.npc ?? c.map(x => x.id ?? x.ids); }; memoria.clear();
-  assert.deepEqual(Diarios.TIPOS.map(de), [1541, 'Golem Guardian', [[19915, 4974, 1743, 36722], [2306, 2310, 2330, 2553], [2541, 2305, 1756, 4950], [19812, 2410, 8640, 4937]], [1116, 1501, 1244, 8472, 4546, 25390]]); }
+  assert.deepEqual(Diarios.TIPOS.slice(0, 4).map(de), [1541, 'Golem Guardian', [[19915, 4974, 1743, 36722], [2306, 2310, 2330, 2553], [2541, 2305, 1756, 4950], [19812, 2410, 8640, 4937]], [1116, 1501, 1244, 8472, 4546, 25390]]); }
 
 // Monstro: cores, setas, repetido, oito chutes
 memoria.clear();
@@ -80,6 +85,15 @@ vencer('monstro', 1); assert.equal(Diarios.seguidos(data(1)), 2); assert.equal(D
 vencer('monstro', 3); assert.equal(Diarios.seguidos(data(3)), 1);
 // Terminar o de ontem depois da meia-noite não apaga o de hoje
 const ontem = abrir('monstro', 4); vencer('monstro', 5); ontem.jogar(ontem.certo.id); assert(abrir('monstro', 5).acabou);
+
+// Relíquia: cada erro solta uma dica, e seis erros encerram
+memoria.clear(); p = abrir('reliquia', 0); assert.equal(p.dicas.length, 0);
+{ const outros = p.lista.filter(x => x !== p.certo && x.nome !== p.certo.nome).slice(0, 6); outros.forEach((x, k) => { assert(p.jogar(x.nome)); assert.equal(p.jogar(x.nome), null); assert.equal(p.dicas.length, Math.min(4, k + 1)); }); }
+assert(p.acabou && !p.acertou && abrir('reliquia', 0).acabou); assert(!p.dicas[1][1].includes(p.certo.nome));
+// Prova: três certas passam, duas não, e cada certa vale 20
+for (const [certas, passou] of [[3, true], [2, false]]) { memoria.clear(); p = abrir('prova', 0); assert.equal(p.jogar('x'), null);
+  p.certo.forEach((q, k) => { assert.equal(p.acabou, false); p.jogar(k < certas ? q.nome : q.erradas[0]); if (k === 1) p = abrir('prova', 0); });
+  assert.deepEqual([p.acabou, p.acertou, Diarios.notas(data(0)).prova, Diarios.numeros('prova', data(0)).vezes], [true, passou, certas * 20, passou ? [0, 0, 1] : [0, 0, 0]]); }
 
 // Nota do placar: cheia de primeira, zero para quem não acertou
 memoria.clear(); assert.deepEqual(Diarios.notas(data(0)), {}); vencer('monstro', 0);

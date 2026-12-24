@@ -35,7 +35,7 @@
   const PERIODOS = { semana: { nome: 'Esta semana' }, sempre: { nome: 'Desde sempre' } };
   const RECADOS = { bug: 'Bug', sugestao: 'Sugestão', jogo: 'Jogo novo' };
 
-  let config = Preferencias.ler(), partida = null, vista = 'mesa', S = 1;
+  let config = Preferencias.ler(), partida = null, diario = null, vista = 'mesa', S = 1;
   let relogio = null, resta = 0, respondeuEm = 0, saindo = false, esperas = [];
   const depois = (ms, f) => esperas.push(setTimeout(f, ms));
   const limparEsperas = () => { esperas.forEach(clearTimeout); esperas = []; clearInterval(relogio); };
@@ -84,12 +84,17 @@
   const cabe = (a, w, h, max = 20) => Math.max(1, Math.min(max, Math.floor(Math.min(w / a.w, h / a.h))));
   async function por(em, src, w, h, sombra, max) { const a = await carregar(src); em.append(pintar(a, cabe(a, w, h, max), sombra)); }
 
+  // Uma figura só, do tamanho do lugar. parte: quanto embaça, como em embacar; null mostra limpa.
+  async function retrato(em, src, parte) {
+    const a = await carregar(src), c = pintar(a, cabe(a, em.clientWidth * .72, em.clientHeight * .74, 18)); if (parte !== null) embacar(c, a, parte); em.replaceChildren(c);
+  }
+
   // ---------- câmera ----------
   const VIDRO = { x: 545, y: 78, w: 830, h: 594 };
   function camera(nova = vista) {
     vista = nova;
     const W = raiz.clientWidth, alto = raiz.clientHeight, empe = W / alto < 1.1, jogo = vista !== 'mesa', H = alto - (jogo || empe ? 0 : 24);
-    raiz.classList.toggle('empe', empe); raiz.classList.toggle('jogando', jogo); raiz.classList.toggle('rubinot', doRubi(config.jogo)); $('#parede').inert = jogo;
+    raiz.classList.toggle('empe', empe); raiz.classList.toggle('jogando', jogo); raiz.classList.toggle('rubinot', diario ? Diarios.RUBINOT.includes(diario) : doRubi(config.jogo)); $('#parede').inert = jogo;
     let v = { mesa: [96, 0, 1728, 1080], jogo: [500, 50, 920, 730], escrever: [500, 48, 920, 900], mapa: [530, 64, 860, 622] }[vista], alvo = VIDRO;
     if (empe) v = [494, 0, 932, 900];
     S = Math.min(W / v[2], H / v[3]);
@@ -138,7 +143,7 @@
     mini(Ranking.listar({ jogo: config.jogo }));
     if (Rede.ligada) Rede.listar(config).then(l => { if (r.dataset.tabela === qual) mini(l); }, () => {});
     $('#mini-colecao').textContent = `${Object.keys(ALBUNS).reduce((s, j) => s + Colecao.lista(j).length, 0)} de ${Object.keys(ALBUNS).reduce((s, j) => s + JOGOS[j].lista.length, 0)} figurinhas`;
-    $('#mini-jornal').textContent = `${JogoDiario.feitos()} de 4 feitos hoje`;
+    $('#mini-jornal').textContent = `${JogoDiario.feitos()} de 8 feitos hoje`;
   }
   const criatura = n => CRIATURAS.find(c => c.nome === n).img;
   const porNome = n => ITENS.find(i => i.nome === n);
@@ -186,7 +191,7 @@
   }
 
   function inicio() {
-    limparEsperas(); JogoMapa.parar(); partida = null;
+    limparEsperas(); JogoMapa.parar(); partida = diario = null;
     $('#figurinhas').innerHTML = ''; frente.innerHTML = ''; $('#luz').style.opacity = 1;
     estadoTela(); camera('mesa'); arrumarMesa(); desenharFichas();
     const j = JOGO[config.jogo], caixa = `<label class="op caixa"><input type="checkbox" name="ajudas" ${config.ajudas ? 'checked' : ''}>Com ajudas</label>`;
@@ -257,9 +262,9 @@
     try { await Rede.salvarDia(nome, hoje, notas); Util.gravar('dia-enviado', chave); } catch { /* sem internet: vai na próxima vez */ }
   }
   function comecarDiario(tipo) {
-    limparEsperas(); JogoMapa.parar(); partida = null; frente.innerHTML = ''; $('#figurinhas').innerHTML = ''; $('#luz').style.opacity = 1;
+    limparEsperas(); JogoMapa.parar(); partida = null; diario = tipo; frente.innerHTML = ''; $('#figurinhas').innerHTML = ''; $('#luz').style.opacity = 1;
     estadoTela(); camera('mapa'); acender(); document.title = Diarios.NOMES[tipo];
-    JogoDiario.abrir(imagem, tipo, { por, copiar, avisar, mov, enviar: enviarDia, tipos: TIPOS.criatura, estado: c => estadoTela(c), jornal: () => { inicio(); abrir('jornal'); },
+    JogoDiario.abrir(imagem, tipo, { por, copiar, avisar, mov, enviar: enviarDia, tipos: TIPOS.criatura, tiposRubinot: { ...TIPOS.rubinot, outfit: 'Outfits' }, retrato, estado: c => estadoTela(c), jornal: () => { inicio(); abrir('jornal'); },
       mapa: o => JogoMapa.comecar(imagem, { mov, avisar, teclas: acender, estado: c => estadoTela(c), luz() {}, ...o }) });
   }
   const minhasAjudas = () => config.ajudas && !noPreco() ? [escrevendo() ? 'letra' : 'cortar', ...(noQuiz() ? [] : ['espiar'])] : [];
