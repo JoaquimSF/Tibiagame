@@ -61,4 +61,5 @@ await ve('somar outro desafio', 'ok', gravar(`diarios/${hoje}/${eu}`, { apelido:
 await ve('recado bom', 'ok', gravar('recados/teste-regras', rec));
 const l = [await ler('recados/teste-regras'), await ler('recados'), await ler(`ranking/${T}/nomes`), await ler(`semanas/${segunda(0)}/${T}`)];
 if (String(l) !== '403,403,200,200') { ruins++; console.log('ERRADO leitura', l); }
+console.log("uid", u.localId, "semana", segunda(0));
 console.log(ruins ? `${ruins} erradas` : 'ok');
