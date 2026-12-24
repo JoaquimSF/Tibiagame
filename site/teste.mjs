@@ -9,7 +9,7 @@ const localStorage = {
   setItem(k, v) { if (bloqueado) throw new Error('bloqueado'); memoria.set(k, String(v)); },
 };
 const { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util } = new Function('localStorage',
-  `${ler('itens.js')}${ler('criaturas.js')}${ler('regras.js')}return { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util }`)(localStorage);
+  `${ler('itens.js')}${ler('criaturas.js')}${ler('rubinot.js')}${ler('outfits.js')}${ler('rubinot-perguntas.js')}${ler('regras.js')}return { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util }`)(localStorage);
 const item = nome => ITENS.find(i => i.nome === nome) ?? assert.fail(`falta ${nome}`);
 const acertar = p => p.proxima().responder(p.item.nome);
 const jogarTudo = (p, acerta = () => true) => { while (!p.acabou) { p.proxima(); p.responder(acerta(p.rodada) ? p.item.nome : null); } return p; };
@@ -118,7 +118,7 @@ assert.equal(Feedback.lista().length, 1); assert(Feedback.comoTexto(Feedback.lis
 assert.equal(Preferencias.ler().modo, 'classico');
 Preferencias.salvar({ modo: 'diario' }); assert.equal(Preferencias.ler().modo, 'classico', 'modo antigo salvo');
 Preferencias.salvar({ modo: 'sobrevivencia', apelido: 'Ana' }); Preferencias.salvar({ ajudas: false });
-assert.deepEqual(Preferencias.ler(), { apelido: 'Ana', jogo: 'item', modo: 'sobrevivencia', dificuldade: 'facil', resposta: 'escolher', ajudas: false });
+assert.deepEqual(Preferencias.ler(), { apelido: 'Ana', jogo: 'rubinot', modo: 'sobrevivencia', dificuldade: 'facil', resposta: 'escolher', ajudas: false });
 
 // Jogos separados: ranking e coleção de um não mexem nos do outro
 memoria.clear();

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
 import { IGUAL, contorno, entrega, semelhanca } from './ferramentas/contorno.mjs';
 const ler = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const { CRIATURAS, criarPartida, conferirNome } = new Function(`${ler('itens.js')}${ler('criaturas.js')}${ler('regras.js')}return { CRIATURAS, criarPartida, conferirNome }`)();
+const { CRIATURAS, criarPartida, conferirNome } = new Function(`${ler('itens.js')}${ler('criaturas.js')}${ler('rubinot.js')}${ler('outfits.js')}${ler('rubinot-perguntas.js')}${ler('regras.js')}return { CRIATURAS, criarPartida, conferirNome }`)();
 const porId = new Map(CRIATURAS.map(c => [c.id, c])), porNome = new Map(CRIATURAS.map(c => [c.nome, c]));
 
 // Acervo

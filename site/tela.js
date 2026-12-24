@@ -13,8 +13,13 @@
     item: { nome: 'Item', um: 'Item', capa: 'Que item<br>é esse?', campo: 'Nome do item, em inglês' },
     criatura: { nome: 'Monstro', um: 'Monstro', capa: 'Que monstro<br>é esse?', campo: 'Nome do monstro, em inglês' },
     preco: { nome: 'Preço', um: 'Rodada', capa: 'Qual vale<br>mais?' },
+    outfit: { nome: 'Outfit', um: 'Outfit', capa: 'Que outfit<br>é esse?', campo: 'Nome do outfit, em inglês' },
     mapa: { nome: 'Mapa', um: 'Lugar', capa: 'Onde você<br>está?' },
+    rubinot: { nome: 'Relíquias', um: 'Relíquia', capa: 'Que relíquia<br>é essa?', campo: 'Nome da relíquia, em inglês' },
+    outfitrubinot: { nome: 'Outfits', um: 'Outfit', capa: 'Que outfit<br>é esse?', campo: 'Nome do outfit, em inglês' },
+    quiz: { nome: 'Perguntas', um: 'Pergunta', capa: 'Você conhece<br>o Rubinot?' },
   };
+  const doGrupo = sim => Object.fromEntries(Object.entries(JOGO).filter(([k]) => doRubi(k) === sim));
   const MODOS = {
     classico: { nome: 'Clássico', descricao: '10 rodadas. Errar custa 50 pontos.' },
     sobrevivencia: { nome: 'Sobrevivência', descricao: 'Sem fim. Errou três, acabou.' },
@@ -25,7 +30,8 @@
   };
   const FICHAS = { facil: 'Corujão', medio: 'Meia hora', dificil: '15 minutos' };
   const AJUDAS = { cortar: 'Cortar 2', letra: 'Iniciais', espiar: 'Dica' };
-  const TIPOS = { item: { espada: 'Espadas', machado: 'Machados', clava: 'Clavas', distancia: 'Distância', varinha: 'Varinhas', escudo: 'Escudos', capacete: 'Capacetes', armadura: 'Armaduras', calca: 'Calças', bota: 'Botas', amuleto: 'Amuletos', anel: 'Anéis', avulso: 'Outros' }, criatura: { dragao: 'Dragões', reptil: 'Répteis', inseto: 'Insetos', morto: 'Mortos', orc: 'Orcs', minotauro: 'Minotauros', humano: 'Humanos', anao: 'Anões', demonio: 'Demônios', animal: 'Animais', gigante: 'Gigantes', elemental: 'Elementais', aquatico: 'Aquáticos' } };
+  const TIPOS = { item: { espada: 'Espadas', machado: 'Machados', clava: 'Clavas', distancia: 'Distância', varinha: 'Varinhas', escudo: 'Escudos', capacete: 'Capacetes', armadura: 'Armaduras', calca: 'Calças', bota: 'Botas', amuleto: 'Amuletos', anel: 'Anéis', avulso: 'Outros' }, criatura: { dragao: 'Dragões', reptil: 'Répteis', inseto: 'Insetos', morto: 'Mortos', orc: 'Orcs', minotauro: 'Minotauros', humano: 'Humanos', anao: 'Anões', demonio: 'Demônios', animal: 'Animais', gigante: 'Gigantes', elemental: 'Elementais', aquatico: 'Aquáticos' }, rubinot: { chefe: 'Criaturas', mochila: 'Mochilas', montaria: 'Montarias', boneco: 'Bonecos', miniatura: 'Rubini Toys', moeda: 'Moedas', comida: 'Comidas', treino: 'Treino', trono: 'Tronos', bau: 'Prêmios', guarda: 'Baús', movel: 'Móveis', altar: 'Altares', enfeite: 'Enfeites' }, outfit: { classico: 'Clássicos', quest: 'Missões e eventos', loja: 'Da Store', retro: 'Retrô' }, outfitrubinot: { unico: 'Únicos', especial: 'Especiais', fogo: 'Fogo', gelo: 'Gelo', terra: 'Terra', energia: 'Energia', sagrado: 'Sagrado', morte: 'Morte' } };
+  const ALBUNS = { item: 'Itens', criatura: 'Monstros', outfit: 'Outfits', rubinot: 'Rubinot', outfitrubinot: 'Outfits Rubinot' };
   const PERIODOS = { semana: { nome: 'Esta semana' }, sempre: { nome: 'Desde sempre' } };
   const RECADOS = { bug: 'Bug', sugestao: 'Sugestão', jogo: 'Jogo novo' };
 
@@ -35,7 +41,7 @@
   const limparEsperas = () => { esperas.forEach(clearTimeout); esperas = []; clearInterval(relogio); };
   const avisar = t => { $('#aviso').textContent = t; };
   const noMapa = () => config.jogo === 'mapa';
-  const noPreco = () => config.jogo === 'preco', semEscrita = () => noMapa() || noPreco();
+  const noPreco = () => config.jogo === 'preco', noQuiz = () => config.jogo === 'quiz', embacado = () => /rubinot|outfit/.test(config.jogo), doRubi = j => /rubinot|quiz/.test(j), semEscrita = () => noMapa() || noPreco() || noQuiz();
   const escrevendo = () => config.resposta === 'escrever' && !semEscrita();
   const gp = n => `${n.toLocaleString('pt-BR')} gp`;
 
@@ -64,6 +70,17 @@
     if (sombra) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0a1122'; x.fillRect(0, 0, a.w, a.h); }
     return c;
   }
+  // Relíquias e outfits começam em quadradões, que vão afinando com o tempo: muita mochila e muito outfit têm a mesma sombra.
+  function embacar(c, a, parte) {
+    const n = parte > .75 ? 6 : parte > .5 ? 8 : parte > .25 ? 11 : 15, k = n / Math.max(a.w, a.h), w = Math.max(1, Math.round(a.w * k)), h = Math.max(1, Math.round(a.h * k));
+    if (c.dataset.n === String(n)) return;
+    c.dataset.n = n;
+    const p = document.createElement('canvas'), x = p.getContext('2d'), y = c.getContext('2d'); p.width = w; p.height = h;
+    x.imageSmoothingQuality = 'high'; x.drawImage(a.c, a.x, a.y, a.w, a.h, 0, 0, w, h);
+    // Borda meio transparente vira quadrado cheio ou some, como no pixel de verdade.
+    const d = x.getImageData(0, 0, w, h); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 95 ? 255 : 0; x.putImageData(d, 0, 0);
+    y.clearRect(0, 0, c.width, c.height); y.imageSmoothingEnabled = false; y.drawImage(p, 0, 0, c.width, c.height);
+  }
   const cabe = (a, w, h, max = 20) => Math.max(1, Math.min(max, Math.floor(Math.min(w / a.w, h / a.h))));
   async function por(em, src, w, h, sombra, max) { const a = await carregar(src); em.append(pintar(a, cabe(a, w, h, max), sombra)); }
 
@@ -72,7 +89,7 @@
   function camera(nova = vista) {
     vista = nova;
     const W = raiz.clientWidth, alto = raiz.clientHeight, empe = W / alto < 1.1, jogo = vista !== 'mesa', H = alto - (jogo || empe ? 0 : 24);
-    raiz.classList.toggle('empe', empe); raiz.classList.toggle('jogando', jogo); $('#parede').inert = jogo;
+    raiz.classList.toggle('empe', empe); raiz.classList.toggle('jogando', jogo); raiz.classList.toggle('rubinot', doRubi(config.jogo)); $('#parede').inert = jogo;
     let v = { mesa: [96, 0, 1728, 1080], jogo: [500, 50, 920, 730], escrever: [500, 48, 920, 900], mapa: [530, 64, 860, 622] }[vista], alvo = VIDRO;
     if (empe) v = [494, 0, 932, 900];
     S = Math.min(W / v[2], H / v[3]);
@@ -120,14 +137,23 @@
     r.innerHTML = `<small>${JOGOS[config.jogo].titulo}</small>${Array.from({ length: 8 }, (_, n) => `<span><i>${n + 1}.</i><b data-t></b><u data-t style="text-decoration:none"></u></span>`).join('')}`;
     mini(Ranking.listar({ jogo: config.jogo }));
     if (Rede.ligada) Rede.listar(config).then(l => { if (r.dataset.tabela === qual) mini(l); }, () => {});
-    $('#mini-colecao').textContent = `${Colecao.lista().length + Colecao.lista('criatura').length} de ${ITENS.length + CRIATURAS.length} figurinhas`;
+    $('#mini-colecao').textContent = `${Object.keys(ALBUNS).reduce((s, j) => s + Colecao.lista(j).length, 0)} de ${Object.keys(ALBUNS).reduce((s, j) => s + JOGOS[j].lista.length, 0)} figurinhas`;
     $('#mini-jornal').textContent = `${JogoDiario.feitos()} de 4 feitos hoje`;
   }
   const criatura = n => CRIATURAS.find(c => c.nome === n).img;
   const porNome = n => ITENS.find(i => i.nome === n);
   por($('#fig-criatura'), criatura('Demon'), 150, 92, true);
   por($('#fig-preco'), porNome('Golden Legs').img, 68, 84).then(() => { $('#fig-preco').append('×'); return por($('#fig-preco'), porNome('Magic Plate Armor').img, 68, 84); });
-  por($('#fig-album'), porNome('Demon Helmet').img, 210, 180);
+  const doRubinot = n => RUBINOT.find(i => i.nome === n);
+  por($('#fig-rubinot'), doRubinot('Master Bloodrictus').img, 118, 92).then(() => por($('#fig-rubinot'), doRubinot("Sol'zarith").img, 118, 92));
+  por($('#fig-album'), doRubinot('Rubini Backpack').img, 210, 180);
+  const outfitRubi = n => OUTFITS_RUBINOT.find(o => o.nome === n);
+  por($('#fig-outfit'), OUTFITS.find(o => o.nome === 'Knight').img, 78, 88).then(() => por($('#fig-outfit'), outfitRubi('Flame Reaper').img, 78, 88));
+  // Os bonecos dos influenciadores, os balões do aniversário e as moedas do servidor, espalhados pela lan house.
+  for (const [nome, classe, lado] of [["Rubini's Doll", 'rubini', 100], ["Dukoth's Doll", 'dukoth', 84], ["Buozzi's Doll", 'buozzi', 84], ["Brino's Doll", 'brino', 84], ["Cateroid's Doll", 'cateroid', 84],
+    ['Rubini Balloon', 'balao', 130], ['Rubinot Balloon', 'balao2', 130], ['Rubini Coin', 'moeda', 64], ['Rubini Coin', 'moeda2', 64], ['Rubini Coin', 'moeda3', 64]]) {
+    const e = document.createElement('span'); e.className = classe; $('#mascotes').append(e); por(e, doRubinot(nome).img, lado, lado);
+  }
   // A imagem do NPC traz o nome e a vida nos 18 pixels de cima: mostra só o corpo.
   async function soCorpo(src) {
     const { c } = await carregar(src), corpo = document.createElement('canvas'); corpo.width = c.width; corpo.height = c.height - 18;
@@ -155,22 +181,23 @@
     const e = $('.explica'); if (!e) return;
     if (noMapa()) { e.textContent = `Cinco lugares por partida. O mapa em volta de você vai abrindo: marque no mapa do mundo onde é. ${NIVEIS_MAPA[config.dificuldade].descricao}`; return; }
     if (noPreco()) { e.textContent = `Três itens, e um vale mais que os outros. O valor é o do NPC que paga melhor. ${MODOS[config.modo].descricao}`; return; }
-    e.textContent = [MODOS[config.modo].descricao, RESPOSTAS[config.resposta].descricao, config.ajudas && 'Ajuda usada corta os pontos pela metade.'].filter(Boolean).join(' ');
+    if (noQuiz()) { e.textContent = `Eventos, datas, bosses, sistemas e itens do RubinOT. ${MODOS[config.modo].descricao}${config.ajudas ? ' Ajuda usada corta os pontos pela metade.' : ''}`; return; }
+    e.textContent = [config.jogo === 'outfitrubinot' && 'Só outfits do RubinOT.', config.jogo === 'rubinot' && 'Só o que existe no RubinOT.', embacado() && 'A imagem começa borrada e vai ficando nítida.', MODOS[config.modo].descricao, RESPOSTAS[config.resposta].descricao, config.ajudas && 'Ajuda usada corta os pontos pela metade.'].filter(Boolean).join(' ');
   }
 
   function inicio() {
     limparEsperas(); JogoMapa.parar(); partida = null;
     $('#figurinhas').innerHTML = ''; frente.innerHTML = ''; $('#luz').style.opacity = 1;
     estadoTela(); camera('mesa'); arrumarMesa(); desenharFichas();
-    const j = JOGO[config.jogo];
+    const j = JOGO[config.jogo], caixa = `<label class="op caixa"><input type="checkbox" name="ajudas" ${config.ajudas ? 'checked' : ''}>Com ajudas</label>`;
     document.title = JOGOS[config.jogo].titulo;
     imagem.innerHTML = `<form class="capa"><div class="amostra" aria-hidden="true"></div>
       <div class="lado"><h1 class="t-${config.jogo}">${j.capa}</h1><button class="b jogar" data-foco>Jogar</button></div>
       <div class="escolhas">
-        <fieldset><legend>Jogo</legend><div class="linha">${opcoes('jogo', JOGO, config.jogo)}</div></fieldset>
+        <fieldset class="do-rubinot"><legend>Rubinot</legend><div class="linha">${opcoes('jogo', doGrupo(true), config.jogo)}${noQuiz() ? caixa : ''}</div></fieldset>
+        <fieldset><legend>Tibia</legend><div class="linha">${opcoes('jogo', doGrupo(false), config.jogo)}</div></fieldset>
         ${noMapa() ? '' : `<fieldset><legend>Modo</legend><div class="linha">${opcoes('modo', MODOS, config.modo)}</div></fieldset>
-        ${noPreco() ? '' : `<fieldset><legend>Resposta</legend><div class="linha">${opcoes('resposta', RESPOSTAS, config.resposta)}
-          <label class="op caixa"><input type="checkbox" name="ajudas" ${config.ajudas ? 'checked' : ''}>Com ajudas</label></div></fieldset>`}`}
+        ${semEscrita() ? '' : `<fieldset><legend>Resposta</legend><div class="linha">${opcoes('resposta', RESPOSTAS, config.resposta)}${caixa}</div></fieldset>`}`}
         <p class="explica" aria-live="polite"></p></div></form>`;
     explicar(); acenderCerto(); amostra();
     const f = $('.capa');
@@ -185,7 +212,11 @@
   // A própria capa ensina o jogo: a sombra vira item, sem dizer o nome.
   const vitrines = { item: ['Magic Sword', 'Mastermind Shield', 'Golden Legs', 'Teddy Bear', 'Boots of Haste', 'Dragon Lance', 'Horned Helmet', 'Crossbow'].map(porNome),
     preco: ['Magic Plate Armor', 'Magic Sword', 'Boots of Haste', 'Demon Helmet', 'Mastermind Shield', 'Demon Armor', 'Golden Legs', 'Giant Sword'].map(porNome),
+    rubinot: ["Sol'Zarith Backpack", 'Master Bloodrictus', 'Crankbane Backpack', 'Frozen Vulpes', "Rubini's Doll", 'Halloween Coin', 'Dark Horse', 'Necrolune'].map(doRubinot),
     criatura: ['Dragon', 'Demon', 'Giant Spider', 'Cyclops', 'Hydra', 'Behemoth', 'Bonelord', 'Rotworm'].map(n => CRIATURAS.find(c => c.nome === n)) };
+  vitrines.quiz = vitrines.rubinot;
+  vitrines.outfit = ['Citizen', 'Knight', 'Mage', 'Hunter', 'Demon Hunter', 'Golden', 'Pirate', 'Assassin'].map(n => OUTFITS.find(o => o.nome === n));
+  vitrines.outfitrubinot = ['King', 'Flame Reaper', 'Demonic Kid', 'Bloodbreaker', 'Frostbringer', 'Queen', 'Draconic', 'Nordic Santa'].map(outfitRubi);
   let vez = Math.floor(Math.random() * 8);
   async function amostra() {
     const em = $('.amostra'); if (!em) return;
@@ -199,7 +230,9 @@
       if (mov) { const { preco } = l[(vez - 1) % l.length]; depois(1700, () => { etiqueta.textContent = gp(preco); }); depois(3500, () => { if (em.isConnected) amostra(); }); }
       return;
     }
-    em.replaceChildren(pintar(a, z, true));
+    if (noQuiz()) { em.replaceChildren(pintar(a, z)); if (mov) depois(3500, () => { if (em.isConnected) amostra(); }); return; }
+    const c = pintar(a, z, !embacado()); if (embacado()) embacar(c, a, 1);
+    em.replaceChildren(c);
     if (!mov) return;
     depois(2300, () => { if (em.isConnected) em.replaceChildren(pintar(a, z)); });
     depois(3500, () => { if (em.isConnected) amostra(); });
@@ -229,7 +262,7 @@
     JogoDiario.abrir(imagem, tipo, { por, copiar, avisar, mov, enviar: enviarDia, tipos: TIPOS.criatura, estado: c => estadoTela(c), jornal: () => { inicio(); abrir('jornal'); },
       mapa: o => JogoMapa.comecar(imagem, { mov, avisar, teclas: acender, estado: c => estadoTela(c), luz() {}, ...o }) });
   }
-  const minhasAjudas = () => config.ajudas && !noPreco() ? [escrevendo() ? 'letra' : 'cortar', 'espiar'] : [];
+  const minhasAjudas = () => config.ajudas && !noPreco() ? [escrevendo() ? 'letra' : 'cortar', ...(noQuiz() ? [] : ['espiar'])] : [];
 
   async function novaRodada(primeira) {
     limparEsperas(); frente.innerHTML = '';
@@ -243,13 +276,13 @@
     imagem.innerHTML = `<div class="rodada"><header class="topo"><span class="credito">Crédito <b id="seg"></b></span><span>${p.total ? `${JOGO[config.jogo].um} <b>${p.rodada}</b> de ${p.total}` : `${JOGO[config.jogo].um} <b>${p.rodada}</b>`}</span>
         ${p.vidas !== null ? `<span>Vidas <b id="vidas">${p.vidas}</b></span>` : ''}<span class="direita">Seguidas <b>${p.sequencia}</b></span><span>Pontos <b>${p.pontos}</b></span><button class="sair" data-sair>Sair</button></header>
       <div class="tempo"><i></i></div>
-      ${noPreco() ? `<div class="palco balcao">${p.opcoes.map((o, n) => `<button class="oferta" data-op="${n}"><kbd>${n + 1}</kbd><span class="arte"></span><strong>${esc(o)}</strong><b class="etiqueta">? gp</b></button>`).join('')}</div><div class="respostas"><p class="pergunta">Qual vale mais?</p></div></div>` : `<div class="palco"><p class="dica"></p><div class="alvo" role="img" aria-label="Silhueta"></div><div class="ajudas">${minhasAjudas().map((a, n) => `<button class="b" data-ajuda="${a}" ${p.ajudasRestantes[a] ? '' : 'disabled'}>${AJUDAS[a]} <kbd>F${n + 1}</kbd></button>`).join('')}</div></div>
+      ${noPreco() ? `<div class="palco balcao">${p.opcoes.map((o, n) => `<button class="oferta" data-op="${n}"><kbd>${n + 1}</kbd><span class="arte"></span><strong>${esc(o)}</strong><b class="etiqueta">? gp</b></button>`).join('')}</div><div class="respostas"><p class="pergunta">Qual vale mais?</p></div></div>` : `<div class="palco ${noQuiz() ? 'quiz' : config.jogo === 'outfit' ? 'portal pedra' : embacado() ? 'portal' : ''}"><p class="dica"></p>${noQuiz() ? `<h2 class="enunciado">${esc(item.pergunta)}</h2>` : ''}<div class="alvo" ${noQuiz() ? 'aria-hidden="true"' : `role="img" aria-label="${embacado() ? 'Imagem borrada' : 'Silhueta'}"`}></div><div class="ajudas">${minhasAjudas().map((a, n) => `<button class="b" data-ajuda="${a}" ${p.ajudasRestantes[a] ? '' : 'disabled'}>${AJUDAS[a]} <kbd>F${n + 1}</kbd></button>`).join('')}</div></div>
       <div class="respostas">${escrevendo()
         ? `<form class="digitar"><input id="campo" aria-label="${JOGO[config.jogo].campo}" placeholder="Nome em inglês" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b">Enviar</button><p id="tentativas">${p.tentativas} tentativas</p></form>`
         : p.opcoes.map((o, n) => `<button class="nome" data-op="${n}"><kbd>${n + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`}`;
     if (noPreco()) pintarOfertas(); else {
-    const palco = $('.palco'), z = cabe(arte, palco.clientWidth * .46, palco.clientHeight - 24, 18);
-    $('.alvo').append(pintar(arte, z, true)); $('.alvo').dataset.z = z;
+    const z = escala(arte); $('.alvo').dataset.z = z;
+    $('.alvo').append(pintar(arte, z, !noQuiz() && !embacado())); p.arte = arte;
     }
     if (escrevendo()) { $('#campo').focus({ preventScroll: true }); $('.digitar').onsubmit = e => { e.preventDefault(); responder($('#campo').value); }; }
     else document.activeElement?.blur();
@@ -266,6 +299,7 @@
       }, 100);
     });
   }
+  const escala = a => { const palco = $('.palco'); return cabe(a, palco.clientWidth * (noQuiz() ? .24 : .46), embacado() ? palco.clientHeight * .74 : palco.clientHeight - 24, noQuiz() ? 8 : 18); };
   async function pintarOfertas() {
     for (const b of tela.querySelectorAll('.oferta')) {
       const a = await carregar(porNome(partida.opcoes[b.dataset.op]).img), em = $('.arte', b);
@@ -283,6 +317,7 @@
   }
   function mostrarTempo() {
     const parte = Math.max(0, resta / partida.tempo);
+    if (embacado() && !partida.respondida) embacar($('.alvo canvas'), partida.arte, parte);
     $('.tempo i').style.transform = `scaleX(${parte})`;
     $('#seg').textContent = `0:${String(Math.max(0, Math.ceil(resta / 1000))).padStart(2, '0')}`;
     tela.classList.toggle('acabando', parte <= .25);
@@ -312,9 +347,10 @@
     clearInterval(relogio); respondeuEm = performance.now();
     if (texto === null) { resta = 0; mostrarTempo(); }
     $('#luz').style.opacity = 1;
-    if (r.acertou && !noPreco()) Colecao.registrar(item.id, config.jogo);
+    if (r.acertou && !noPreco() && !noQuiz()) Colecao.registrar(item.id, config.jogo);
     const p = partida;
     if (noPreco()) { estadoTela(r.acertou ? 'certo' : 'errou'); mostrarPrecos(item.nome, texto); veredito(item, r, texto); }
+    else if (noQuiz()) { estadoTela(r.acertou ? 'certo' : 'errou'); veredito(item, r, texto); }
     else if (r.acertou) { estadoTela('certo'); descolar(item); veredito(item, r, texto); }
     else { estadoTela('errou'); clarear(item); veredito(item, r, texto); }
     document.querySelectorAll('.ajudas .b').forEach(b => { b.disabled = true; });
@@ -423,8 +459,8 @@
       folha.innerHTML = `<button class="fechar" data-fechar>Fechar</button><div class="pagina"><h2>Ranking<small>${Rede.ligada ? 'de todo mundo' : 'deste aparelho'}</small></h2><div class="filtros"></div><div class="tabela" tabindex="0"></div><p class="pe">${Rede.ligada ? 'Vale a melhor partida de cada um. A semana zera toda segunda.' : 'Só entra quem jogou aqui, nesta máquina.'}</p></div>`;
       let vez = 0;
       const desenhar = async () => {
-        const m = f.jogo === 'mapa', fixa = m || f.jogo === 'preco', grupo = (c, lista) => `<div role="group">${Object.entries(lista).map(([v, o]) => `<button data-f="${c}" data-v="${v}" aria-pressed="${f[c] === v}">${o.nome}</button>`).join('')}</div>`;
-        $('.filtros', folha).innerHTML = grupo('periodo', PERIODOS) + grupo('jogo', JOGO) + (m ? '' : grupo('modo', MODOS)) + grupo('dificuldade', DIFICULDADES) + (fixa ? '' : grupo('resposta', RESPOSTAS));
+        const m = f.jogo === 'mapa', fixa = m || f.jogo === 'preco' || f.jogo === 'quiz', grupo = (c, lista) => `<div role="group">${Object.entries(lista).map(([v, o]) => `<button data-f="${c}" data-v="${v}" aria-pressed="${f[c] === v}">${o.nome}</button>`).join('')}</div>`;
+        $('.filtros', folha).innerHTML = grupo('periodo', PERIODOS) + grupo('jogo', doGrupo(true)) + grupo('jogo', doGrupo(false)) + (m ? '' : grupo('modo', MODOS)) + grupo('dificuldade', DIFICULDADES) + (fixa ? '' : grupo('resposta', RESPOSTAS));
         const t = $('.tabela', folha), esta = ++vez;
         const semana = f.periodo === 'semana';
         let l = Ranking.listar(m ? { jogo: 'mapa', dificuldade: f.dificuldade } : { ...f, resposta: fixa ? 'escolher' : f.resposta }).filter(r => !semana || r.data >= Util.segunda());
@@ -443,22 +479,23 @@
     },
 
     colecao(dados = {}) {
-      const jogo = dados.jogo ?? (config.jogo === 'criatura' ? 'criatura' : 'item'), outro = jogo === 'item' ? 'criatura' : 'item', { lista } = JOGOS[jogo], tipos = TIPOS[jogo], tenho = new Set(Colecao.lista(jogo));
+      const jogo = dados.jogo ?? (noQuiz() ? 'rubinot' : config.jogo in ALBUNS ? config.jogo : 'item'), { lista } = JOGOS[jogo], tipos = TIPOS[jogo], tenho = new Set(Colecao.lista(jogo));
       let tipo = Object.keys(tipos).find(t => lista.some(i => i.tipo === t && tenho.has(i.id))) ?? Object.keys(tipos)[0];
       folha.setAttribute('aria-label', 'Coleção');
       folha.innerHTML = `<div class="livro"><div class="abas">${Object.entries(tipos).map(([t, n]) => `<button data-tipo="${t}">${n}</button>`).join('')}</div><button class="fechar" data-fechar>Fechar</button><div class="folhas"></div></div>`;
       const virar = () => {
         folha.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === tipo));
-        const l = lista.filter(i => i.tipo === tipo), meio = Math.ceil(l.length / 2), col = meio <= 4 ? 2 : meio <= 9 ? 3 : 4, n = l.filter(i => tenho.has(i.id)).length;
+        const l = lista.filter(i => i.tipo === tipo), meio = Math.ceil(l.length / 2), col = meio <= 4 ? 2 : meio <= 9 ? 3 : meio <= 16 ? 4 : meio <= 20 ? 5 : 6, n = l.filter(i => tenho.has(i.id)).length;
         const casa = i => { const ok = tenho.has(i.id), k = lista.indexOf(i); return ok ? `<button class="casa" data-item="${k}" style="--r:${(k * 7 % 5 - 2) * .7}deg"><span class="arte"></span>${esc(i.nome)}</button>` : `<div class="casa" data-item="${k}"><span class="num">${k + 1}</span><span class="arte"></span></div>`; };
         $('.folhas', folha).innerHTML = `<section><header><h2>${tipos[tipo]}</h2><span>${n} de ${l.length}</span></header><div class="casas" style="--col:${col};--lin:${Math.ceil(meio / col)}">${l.slice(0, meio).map(casa).join('')}</div><p class="legenda" aria-live="polite">${n ? 'Clique numa figurinha colada para ler sobre ela.' : 'Acerte no jogo para colar a figurinha dele aqui.'}</p></section>
-          <section><header><button class="trocar" data-album="${outro}">${outro === 'item' ? 'Ver itens' : 'Ver monstros'}</button><span>Álbum: ${tenho.size} de ${lista.length}</span></header><div class="casas" style="--col:${col};--lin:${Math.ceil(meio / col)}">${l.slice(meio).map(casa).join('')}</div><p></p></section>`;
+          <section><header>${Object.entries(ALBUNS).map(([a, n]) => `<button class="trocar" data-album="${a}" aria-pressed="${a === jogo}">${n}</button>`).join('')}<span>${tenho.size} de ${lista.length}</span></header><div class="casas" style="--col:${col};--lin:${Math.ceil(meio / col)}">${l.slice(meio).map(casa).join('')}</div><p></p></section>`;
         const c = $('.casa', folha), h = c.clientHeight - 40, w = c.clientWidth - 16;
+        folha.firstChild.style.setProperty('--alto', `${h}px`);
         folha.querySelectorAll('.casa').forEach(e => { const i = lista[e.dataset.item]; por($('.arte', e), i.img, w, h, !tenho.has(i.id), Math.max(2, Math.min(5, Math.floor(h / 30)))); });
       };
       virar();
       $('.livro').onclick = e => {
-        const o = e.target.closest('[data-album]'); if (o) { FOLHAS.colecao({ jogo: o.dataset.album }); return $('[data-album]', folha)?.focus(); }
+        const o = e.target.closest('[data-album]'); if (o) { FOLHAS.colecao({ jogo: o.dataset.album }); return $(`[data-album=${o.dataset.album}]`, folha)?.focus(); }
         const a = e.target.closest('[data-tipo]'), c = e.target.closest('button.casa');
         if (a) { tipo = a.dataset.tipo; virar(); }
         if (c) { const i = lista[c.dataset.item]; $('.legenda', folha).textContent = `${i.nome}. ${i.dica}`; }
@@ -556,10 +593,11 @@
     if (p && noPreco()) pintarOfertas();
     if ($('.amostra')) { limparEsperas(); amostra(); }
     if (!alvo || !p) return;
-    const a = await carregar(p.item.img), palco = $('.palco');
+    const a = await carregar(p.item.img);
     if (p !== partida || !alvo.isConnected) return;
-    alvo.dataset.z = cabe(a, palco.clientWidth * .46, palco.clientHeight - 24, 18);
-    alvo.replaceChildren(pintar(a, +alvo.dataset.z, !p.respondida));
+    alvo.dataset.z = escala(a);
+    alvo.replaceChildren(pintar(a, +alvo.dataset.z, !p.respondida && !noQuiz() && !embacado()));
+    if (!p.respondida) mostrarTempo();
   });
 
   inicio();

@@ -81,7 +81,7 @@
 .mapa-palpites em{width:2.5cqw;height:2.5cqw;display:grid;place-items:center;font:700 1.5cqw/1 var(--ondas);color:#fff;background:#ff4f9a;border-radius:50%}.mapa-palpites svg{width:2.3cqw;fill:var(--azul)}
 
 /* ---------- tela em pé ---------- */
-.empe #atalhos [data-abre=jornal]{grid-column:1/-1;color:#fff;background:#b0241c}
+.empe #atalhos [data-abre=jornal]{grid-column:span 2;color:#fff;background:#b0241c}
 .empe .materias{grid-template-columns:1fr 1fr;gap:26px 0}.empe .materias article:nth-child(odd){padding-left:0;border:0}.empe .materias article:nth-child(even){padding-right:0}.empe .jornal{padding:22px;font-size:19px}.empe .materias h3{font-size:36px}
 .empe .dia h2{font-size:8cqw}.empe .dia{gap:10px}
 .empe .lin,.empe .cab{grid-template-columns:1.3fr repeat(5,1fr)}.empe .cab{font-size:2.5cqw}.empe .linhas{grid-template-rows:repeat(8,minmax(0,64px))}.empe .lin>span{flex-direction:column;overflow-wrap:anywhere}.empe .quem .fig{width:100%;height:55%;flex:none}.empe .leg i{width:12px;height:12px}

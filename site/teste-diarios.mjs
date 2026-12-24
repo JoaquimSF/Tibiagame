@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';
 const memoria = new Map(), localStorage = { getItem: k => memoria.get(k) ?? null, setItem: (k, v) => memoria.set(k, String(v)) };
-const { ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios } = new Function('localStorage', `${['itens', 'criaturas', 'lugares', 'regras', 'diarios-dados', 'diarios-regras'].map(f => readFileSync(new URL(`${f}.js`, import.meta.url), 'utf8')).join('\n')}
+const { ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios } = new Function('localStorage', `${['itens', 'criaturas', 'lugares', 'rubinot', 'outfits', 'rubinot-perguntas', 'regras', 'diarios-dados', 'diarios-regras'].map(f => readFileSync(new URL(`${f}.js`, import.meta.url), 'utf8')).join('\n')}
 return { ITENS, CRIATURAS, FICHAS, LIGACOES, Diarios }`)(localStorage);
 const data = n => new Date(Date.UTC(2026, 11, 24 + n)).toISOString().slice(0, 10), abrir = (t, n) => Diarios.abrir(t, data(n));
 

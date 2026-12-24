@@ -16,7 +16,7 @@ const Rede = (() => {
 
   const tabela = r => {
     const jogo = r.jogo ?? 'item';
-    return [jogo, jogo === 'mapa' ? 'classico' : r.modo, r.dificuldade, jogo === 'mapa' || jogo === 'preco' ? 'escolher' : r.resposta].join('_');
+    return [jogo, jogo === 'mapa' ? 'classico' : r.modo, r.dificuldade, ['mapa', 'preco', 'quiz'].includes(jogo) ? 'escolher' : r.resposta].join('_');
   };
   const guardados = new Map();
   async function melhores(...caminho) {

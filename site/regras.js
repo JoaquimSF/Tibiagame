@@ -1,4 +1,4 @@
-// Regras dos jogos de silhueta e o que fica salvo no aparelho, sem nada de visual. Usa ITENS de itens.js e CRIATURAS de criaturas.js.
+// Regras dos jogos de silhueta e o que fica salvo no aparelho, sem nada de visual. Usa ITENS de itens.js, CRIATURAS de criaturas.js, RUBINOT de rubinot.js, OUTFITS e OUTFITS_RUBINOT de outfits.js e PERGUNTAS de rubinot-perguntas.js.
 // Dentro de uma função para os nomes internos não colidirem com os de tela.js.
 const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util } = (() => {
   // Os três dividem ranking e preferências; o mapa tem regras próprias em mapa-regras.js.
@@ -7,6 +7,10 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
     criatura: { titulo: 'Que monstro é esse?', lista: CRIATURAS, colecao: 'bestiario' },
     preco: { titulo: 'Qual vale mais?', lista: ITENS.filter(i => i.preco) },
     mapa: { titulo: 'Onde você está?' },
+    rubinot: { titulo: 'Que relíquia é essa?', lista: RUBINOT, colecao: 'rubinot' },
+    outfit: { titulo: 'Que outfit é esse?', lista: OUTFITS, colecao: 'outfits' },
+    outfitrubinot: { titulo: 'Outfits do Rubinot', lista: OUTFITS_RUBINOT, colecao: 'outfits-rubinot' },
+    quiz: { titulo: 'Você conhece o Rubinot?', lista: PERGUNTAS },
   };
   const jogoDe = r => r.jogo ?? 'item'; // o que foi salvo antes de existir mais de um jogo
   const DIFICULDADES = {
@@ -43,6 +47,7 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
 
   function criarPartida({ jogo = 'item', modo = 'classico', dificuldade = 'facil', resposta = 'escolher', ajudas = false } = {}) {
     if (jogo === 'preco') { resposta = 'escolher'; ajudas = false; }
+    if (jogo === 'quiz') resposta = 'escolher';
     const escrever = resposta === 'escrever';
     const { lista } = JOGOS[jogo];
     const conhecidos = lista.filter(i => i.fama <= FAMA_MAXIMA[dificuldade]), [min, max] = FOLGA[dificuldade];
@@ -55,14 +60,14 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
       vidas: modo === 'sobrevivencia' ? 3 : null, item: null, opcoes: [],
       tempo: DIFICULDADES[dificuldade].tempo * (escrever ? 2 : 1), tentativas: escrever ? 3 : null,
       respondida: false, acabou: false, historico: [],
-      ajudasRestantes: { cortar: ajudas && !escrever ? 1 : 0, letra: ajudas && escrever ? 1 : 0, espiar: ajudas ? 1 : 0 },
+      ajudasRestantes: { cortar: ajudas && !escrever ? 1 : 0, letra: ajudas && escrever ? 1 : 0, espiar: ajudas && jogo !== 'quiz' ? 1 : 0 },
 
       // Não pula rodada aberta: senão dois Enter seguidos fugiriam de um item difícil de graça.
       proxima() {
         if (partida.acabou || (partida.item && !partida.respondida)) return partida;
         if (!fila.length) { fila = embaralhar(itens); if (fila.at(-1) === partida.item) fila.reverse(); }
         partida.item = fila.pop();
-        partida.opcoes = escrever ? [] : jogo === 'preco' ? embaralhar([partida.item, ...embaralhar(maisBaratos(partida.item)).slice(0, 2)]).map(i => i.nome) : sortearOpcoes(partida.item, itens, lista);
+        partida.opcoes = escrever ? [] : jogo === 'quiz' ? embaralhar([partida.item.nome, ...partida.item.erradas]) : jogo === 'preco' ? embaralhar([partida.item, ...embaralhar(maisBaratos(partida.item)).slice(0, 2)]).map(i => i.nome) : sortearOpcoes(partida.item, itens, lista);
         if (escrever) partida.tentativas = 3;
         partida.rodada++; partida.respondida = false; usouAjuda = false;
         return partida;
@@ -187,7 +192,7 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
       const p = ler('preferencias') ?? {};
       return {
         apelido: typeof p.apelido === 'string' ? p.apelido.slice(0, 20) : '',
-        jogo: p.jogo in JOGOS ? p.jogo : 'item',
+        jogo: p.jogo in JOGOS ? p.jogo : 'rubinot',
         modo: p.modo in RODADAS ? p.modo : 'classico',
         dificuldade: p.dificuldade in DIFICULDADES ? p.dificuldade : 'facil',
         resposta: p.resposta === 'escrever' ? 'escrever' : 'escolher',

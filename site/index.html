@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Que item é esse?</title>
-<meta name="description" content="Adivinhe itens, monstros, preços e lugares do Tibia pela silhueta e pelo mapa. Quatro desafios novos por dia e ranking.">
+<meta name="description" content="Adivinhe itens, monstros, preços e lugares do Tibia, e teste o que você sabe do RubinOT. Quatro desafios novos por dia e ranking.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Que item é esse?">
-<meta property="og:title" content="Que item é esse? Jogos de adivinhar do Tibia">
-<meta property="og:description" content="Itens, monstros, preços e o mapa. Quatro desafios novos por dia: consegue os quatro?">
+<meta property="og:title" content="Que item é esse? Jogos de adivinhar do Tibia e do RubinOT">
+<meta property="og:description" content="Itens, monstros, mapa e tudo do RubinOT. Quatro desafios novos por dia: consegue os quatro?">
 <meta property="og:url" content="https://tibiajogos.netlify.app/">
 <meta property="og:image" content="https://tibiajogos.netlify.app/capa.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,9 +28,9 @@
 <div id="mundo">
   <svg id="cenario" viewBox="-700 -400 3320 1900" aria-hidden="true">
     <defs>
-      <linearGradient id="g-parede" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5672"/><stop offset="1" stop-color="#2e425e"/></linearGradient>
+      <linearGradient id="g-parede" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28508f"/><stop offset="1" stop-color="#1c3468"/></linearGradient>
       <linearGradient id="g-mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b07a4c"/><stop offset=".25" stop-color="#99643b"/><stop offset="1" stop-color="#5d3820"/></linearGradient>
-      <linearGradient id="g-lado" x1="0" x2="1"><stop offset="0" stop-color="#18233a"/><stop offset="1" stop-color="#2a3d58"/></linearGradient>
+      <linearGradient id="g-lado" x1="0" x2="1"><stop offset="0" stop-color="#101a3c"/><stop offset="1" stop-color="#1d3566"/></linearGradient>
       <linearGradient id="g-bege" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7cf"/><stop offset=".12" stop-color="#e0d6b9"/><stop offset=".86" stop-color="#cfc3a2"/><stop offset="1" stop-color="#a3967a"/></linearGradient>
       <linearGradient id="g-topo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#857a62"/><stop offset="1" stop-color="#b8ac8f"/></linearGradient>
       <linearGradient id="g-pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b614c"/><stop offset="1" stop-color="#b5a98b"/></linearGradient>
@@ -52,10 +52,12 @@
     <!-- baia -->
     <rect x="-700" y="-400" width="3320" height="1180" fill="url(#g-parede)"/>
     <path d="M66-400V770L-700 1500V-400Z" fill="url(#g-lado)"/>
-    <path d="M1854-400V770L2620 1500V-400Z" fill="#22334d"/>
-    <path d="M66-400V770M1854-400V770" stroke="#1f2d44" stroke-width="5"/>
+    <path d="M1854-400V770L2620 1500V-400Z" fill="#16294f"/>
+    <path d="M66-400V770M1854-400V770" stroke="#0d1a3a" stroke-width="5"/>
     <path d="M71-400V770M1849-400V770" stroke="#9db8d0" stroke-width="2" opacity=".5"/>
-    <g fill="#33475f"><circle cx="86" cy="22" r="5"/><circle cx="1834" cy="22" r="5"/></g>
+    <!-- bandeirinhas do Rubinot -->
+    <path d="M71-4Q300 44 560 0M1360 0Q1610 44 1849-4" fill="none" stroke="#e8a33a" stroke-width="4"/>
+    <g stroke="#0d1a3a" stroke-width="1.500"><path d="M77 -3L112 4L94 34ZM265 20L302 21L283 54ZM463 13L502 9L483 45ZM1466 15L1503 18L1484 50ZM1662 19L1699 17L1680 52Z" fill="#ffb52a"/><path d="M123 6L158 11L140 42ZM314 21L351 21L332 55ZM514 7L554 1L534 38ZM1515 19L1552 20L1534 53ZM1710 16L1747 12L1729 48Z" fill="#1f86d8"/><path d="M169 12L205 16L187 48ZM363 20L401 19L382 53ZM1366 1L1404 7L1385 38ZM1564 21L1601 21L1583 55ZM1759 11L1795 6L1777 42Z" fill="#8b45dc"/><path d="M217 17L253 19L235 52ZM413 18L451 15L432 50ZM1416 9L1454 13L1435 45ZM1613 21L1650 20L1632 54ZM1807 4L1843 -3L1825 34Z" fill="#f07a22"/></g>
 
     <!-- mesa -->
     <path d="M66 770H1854L2620 1500H-700Z" fill="url(#g-mesa)"/>
@@ -88,12 +90,12 @@
     <g><rect x="1300" y="708" width="52" height="24" rx="12" fill="#b9ad8e" stroke="#83775d" stroke-width="2"/><rect x="1305" y="711" width="42" height="9" rx="4.500" fill="#e9e1c9"/><circle cx="1278" cy="720" r="5" fill="#2ee06a"/><circle cx="1278" cy="720" r="12" fill="#2ee06a" opacity=".22"/></g>
     <g fill="#9c9075"><rect x="1150" y="716" width="22" height="8" rx="4"/><rect x="1182" y="716" width="22" height="8" rx="4"/><rect x="1214" y="716" width="22" height="8" rx="4"/></g>
 
-    <!-- rabisco na baia -->
-    <text x="112" y="735" transform="rotate(-14 112 735)" font-family="Covered By Your Grace,cursive" font-size="42" fill="#a9c4e6" opacity=".6">utevo lux</text>
+    <!-- adesivo no monitor: o que o streamer põe no título da live -->
+    <g transform="translate(884 704) rotate(-1.5)"><rect width="150" height="33" rx="5" fill="#5b2a9d" stroke="#f2a02c" stroke-width="2.500"/><text x="75" y="24" text-anchor="middle" font-family="'Jersey 25',Verdana,sans-serif" font-size="29" fill="#ffc531">!rubinot</text></g>
 
     <!-- mouse -->
     <g id="mouse">
-      <path d="M1398 884H1520L1548 1072H1404Z" fill="#1d2c4c"/><path d="M1398 884H1520L1521 890H1398.500Z" fill="#48608c"/>
+      <path d="M1398 884H1520L1548 1072H1404Z" fill="#3b1a78"/><path d="M1400 887H1518L1544 1069H1407Z" fill="none" stroke="#f2a02c" stroke-width="4"/>
       <path d="M1452 912C1448 870 1440 850 1470 826S1440 800 1424 788" fill="none" stroke="#b7ab8d" stroke-width="7"/>
       <ellipse cx="1474" cy="1000" rx="50" ry="56" fill="#0a1022" opacity=".7" filter="url(#borra2)"/>
       <path d="M1454 908C1488 908 1502 930 1504 968C1506 1014 1494 1044 1458 1044S1410 1016 1411 968C1412 930 1422 908 1454 908Z" fill="url(#g-mouse)"/>
@@ -130,19 +132,40 @@
 
   <!-- parede -->
   <nav id="parede" aria-label="Outros jogos, desafios do dia, ranking, coleção e recados">
-    <button class="papel mapa" data-jogo="mapa">
+    <button class="papel cartaz" data-jogo="rubinot">
       <span class="fita" style="left:-26px;top:-8px;rotate:-38deg"></span><span class="fita" style="right:-28px;top:-6px;rotate:36deg"></span>
+      <svg viewBox="0 0 370 296" aria-hidden="true">
+        <defs>
+          <radialGradient id="g-portal"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#e9b8ff"/><stop offset=".62" stop-color="#8b3be0"/><stop offset="1" stop-color="#2c0f66"/></radialGradient>
+          <linearGradient id="g-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe04a"/><stop offset=".45" stop-color="#ffb71c"/><stop offset="1" stop-color="#f0641e"/></linearGradient>
+          <linearGradient id="g-noite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1840"/><stop offset="1" stop-color="#2b2470"/></linearGradient>
+        </defs>
+        <rect width="370" height="296" fill="url(#g-noite)"/>
+        <g fill="#cfe2ff"><path d="M30 122h4v4h-4zM62 160h3v3h-3zM322 118h4v4h-4zM344 170h3v3h-3zM300 148h3v3h-3zM48 196h3v3h-3zM88 128h3v3h-3zM276 182h3v3h-3z"/></g>
+        <ellipse cx="185" cy="226" rx="128" ry="96" fill="#8b3be0" opacity=".32"/>
+        <path d="M118 296V206Q118 132 185 132T252 206V296Z" fill="#39415f"/><path d="M118 296V206Q118 132 185 132T252 206V296" fill="none" stroke="#141a33" stroke-width="5"/>
+        <path d="M138 296V210Q138 154 185 154T232 210V296Z" fill="url(#g-portal)"/>
+        <path d="M118 236H138M118 266H138M232 236H252M232 266H252M126 180L144 190M244 180L226 190M150 146L158 164M220 146L212 164" stroke="#141a33" stroke-width="4"/>
+        <path d="M185 10L268 24Q268 92 185 124Q102 92 102 24Z" fill="#0f86d6" stroke="#07122e" stroke-width="6" stroke-linejoin="round"/><path d="M185 20L258 32Q256 86 185 113Z" fill="#0a63b0"/>
+        <text x="185" y="98" text-anchor="middle" font-family="'Jersey 25',Verdana,sans-serif" font-size="108" fill="url(#g-ouro)" stroke="#07122e" stroke-width="13" stroke-linejoin="round" paint-order="stroke">RubinOT</text>
+      </svg><span id="fig-rubinot"></span>
+      <strong>Você conhece o Rubinot?</strong><em>jogar</em>
+    </button>
+    <button class="papel mapa" data-jogo="mapa">
+      <span class="fita" style="left:46px;top:-13px;rotate:-3deg"></span>
       <span class="impresso"><svg viewBox="0 0 340 196" aria-hidden="true"><path d="M205 84l26 28m1-29l-28 30" /><path d="M192 62c26-14 58 4 56 36s-38 44-60 26-22-50 14-64" /></svg></span>
       <strong>Onde você está?</strong><em>jogar</em>
     </button>
     <button class="papel postit p1" data-jogo="criatura"><span class="figura" id="fig-criatura"></span><strong>Que monstro é esse?</strong><em>jogar</em></button>
     <button class="papel postit p2" data-jogo="preco"><span class="figura" id="fig-preco"></span><strong>Qual vale mais?</strong><em>jogar</em></button>
+    <button class="papel postit p3" data-jogo="outfit"><span class="figura" id="fig-outfit"></span><strong>Que outfit é esse?</strong><em>jogar</em></button>
     <button class="papel caderno" data-abre="ranking"><span class="fita" style="left:110px;top:-16px;rotate:-3deg"></span><strong>Ranking</strong><span id="mini-ranking"></span></button>
     <button class="papel bilhete" data-abre="recados"><span class="fita" style="left:118px;top:-15px;rotate:4deg"></span><strong>Recados</strong><span>Achou um bug? Tem ideia de jogo? Escreve aqui.</span></button>
     <button class="album" data-abre="colecao"><span class="capa-album"><strong>Coleção</strong><span id="fig-album"></span><span id="mini-colecao"></span></span></button>
     <button class="jornal-mesa" data-abre="jornal"><span><strong>Diário do Aventureiro</strong><b>4 desafios por dia</b><i id="mini-jornal"></i></span></button>
   </nav>
 
+  <div id="mascotes" aria-hidden="true"></div>
   <div id="teclado" aria-hidden="true"></div>
   <div id="noite"></div><div id="luz"></div>
 
@@ -153,15 +176,18 @@
   <div id="frente" aria-hidden="true"></div>
 </div>
 
-<nav id="atalhos" aria-label="Atalhos"><button data-abre="jornal">Desafios do dia</button><button data-abre="ranking">Ranking</button><button data-abre="colecao">Coleção</button><button data-abre="recados">Recados</button><button data-som></button></nav>
+<nav id="atalhos" aria-label="Atalhos"><button data-jogo="rubinot">Rubinot</button><button data-abre="jornal">Desafios do dia</button><button data-abre="ranking">Ranking</button><button data-abre="colecao">Coleção</button><button data-abre="recados">Recados</button><button data-som></button></nav>
 <button id="som" data-som title="Ligar ou desligar o som (tecla M)"></button>
-<footer>Fã-site não oficial. Tibia e suas imagens pertencem à CipSoft GmbH. Imagens via TibiaWiki. Mapa: tibiamaps.io (MIT).</footer>
+<footer>Fã-site não oficial, homenagem ao RubinOT. RubinOT é da D'FATO GAMES (dados e imagens: RubinOT Wiki). Tibia é da CipSoft GmbH (TibiaWiki, tibiamaps.io).</footer>
 <dialog id="folha"></dialog>
 <div id="aviso" class="oculto" aria-live="polite"></div>
 
 <script src="itens.js"></script>
 <script src="criaturas.js"></script>
 <script src="lugares.js"></script>
+<script src="rubinot.js"></script>
+<script src="outfits.js"></script>
+<script src="rubinot-perguntas.js"></script>
 <script src="regras.js"></script>
 <script src="sons.js"></script>
 <script src="rede.js"></script>

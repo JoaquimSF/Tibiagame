@@ -12,7 +12,7 @@ service cloud.firestore {
     function dia(t) { return timestamp.date(int(t.split('-')[0]), int(t.split('-')[1]), int(t.split('-')[2])); }
     function dataValida(t) { return t.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
     function tabelaValida(tabela) {
-      return tabela.matches('^((item|criatura)_(classico|sobrevivencia)_(facil|medio|dificil)_(escolher|escrever)|preco_(classico|sobrevivencia)_(facil|medio|dificil)_escolher|mapa_classico_(facil|medio|dificil)_escolher)$');
+      return tabela.matches('^((item|criatura|rubinot|outfit|outfitrubinot)_(classico|sobrevivencia)_(facil|medio|dificil)_(escolher|escrever)|(preco|quiz)_(classico|sobrevivencia)_(facil|medio|dificil)_escolher|mapa_classico_(facil|medio|dificil)_escolher)$');
     }
     function placarValido(tabela, d) {
       let mapa = tabela.matches('mapa_.*');
