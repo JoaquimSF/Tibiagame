@@ -8,11 +8,14 @@ const localStorage = {
   getItem(k) { if (bloqueado) throw new Error('bloqueado'); return memoria.get(k) ?? null; },
   setItem(k, v) { if (bloqueado) throw new Error('bloqueado'); memoria.set(k, String(v)); },
 };
-const { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias } = new Function('localStorage',
-  `${ler('itens.js')}${ler('criaturas.js')}${ler('regras.js')}return { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias }`)(localStorage);
+const { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util } = new Function('localStorage',
+  `${ler('itens.js')}${ler('criaturas.js')}${ler('regras.js')}return { ITENS, CRIATURAS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util }`)(localStorage);
 const item = nome => ITENS.find(i => i.nome === nome) ?? assert.fail(`falta ${nome}`);
 const acertar = p => p.proxima().responder(p.item.nome);
 const jogarTudo = (p, acerta = () => true) => { while (!p.acabou) { p.proxima(); p.responder(acerta(p.rodada) ? p.item.nome : null); } return p; };
+
+// Semana do ranking: de segunda a domingo, inclusive na virada do ano
+assert.deepEqual(['2026-12-21', '2026-12-24', '2026-12-27', '2026-12-28', '2027-01-01'].map(d => Util.segunda(d)), ['2026-12-21', '2026-12-21', '2026-12-21', '2026-12-28', '2026-12-28']);
 
 // Itens
 assert(ITENS.length >= 300);

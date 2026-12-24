@@ -31,14 +31,20 @@ const Rede = (() => {
     return (await f.getCount(f.query(f.collection(f.db, ...caminho), f.where('pontos', '>', pontos)))).data().count + 1;
   }
 
+  const pagina = (r, semana) => semana ? ['semanas', Util.segunda(), tabela(r)] : ['ranking', tabela(r), 'nomes'];
   // Um nome por navegador em cada tabela, com a melhor pontuação dele.
-  async function salvar(apelido, r) {
-    const [f, uid] = await Promise.all([banco(), entrar()]), caminho = ['ranking', tabela(r), 'nomes'], ref = f.doc(f.db, ...caminho, uid);
+  async function gravarMelhor(caminho, apelido, r) {
+    const [f, uid] = await Promise.all([banco(), entrar()]), ref = f.doc(f.db, ...caminho, uid);
     const antes = (await f.getDoc(ref)).data(), recorde = !antes || r.pontos > antes.pontos;
     if (recorde) await f.setDoc(ref, { apelido, pontos: r.pontos, acertos: r.acertos, rodadas: r.rodadas, quando: f.serverTimestamp() });
     guardados.delete(caminho.join('/'));
     const pontos = recorde ? r.pontos : antes.pontos;
     return { recorde, pontos, posicao: await lugar(f, caminho, pontos) };
+  }
+  // A partida vale para os dois. Se só a página da semana falhar, o ranking geral segue valendo.
+  async function salvar(apelido, r) {
+    const [geral, semana] = await Promise.all([gravarMelhor(pagina(r), apelido, r), gravarMelhor(pagina(r, true), apelido, r).catch(() => null)]);
+    return { ...geral, semana };
   }
   // notas = { monstro: 63, fila: 0 }: só os desafios já terminados.
   async function salvarDia(apelido, data, notas) {
@@ -50,5 +56,5 @@ const Rede = (() => {
     const [f, uid] = await Promise.all([banco(), entrar()]);
     await f.addDoc(f.collection(f.db, 'recados'), { tipo, texto, contato, uid, quando: f.serverTimestamp() });
   }
-  return { ligada: !!CONFIG, tabela, listar: r => melhores('ranking', tabela(r), 'nomes'), listarDia: data => melhores('diarios', data, 'nomes'), salvar, salvarDia, recado };
+  return { ligada: !!CONFIG, tabela, listar: (r, semana) => melhores(...pagina(r, semana)), listarDia: data => melhores('diarios', data, 'nomes'), salvar, salvarDia, recado };
 })();

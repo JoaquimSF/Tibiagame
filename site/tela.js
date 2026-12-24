@@ -26,6 +26,7 @@
   const FICHAS = { facil: 'Corujão', medio: 'Meia hora', dificil: '15 minutos' };
   const AJUDAS = { cortar: 'Cortar 2', letra: 'Iniciais', espiar: 'Dica' };
   const TIPOS = { item: { espada: 'Espadas', machado: 'Machados', clava: 'Clavas', distancia: 'Distância', varinha: 'Varinhas', escudo: 'Escudos', capacete: 'Capacetes', armadura: 'Armaduras', calca: 'Calças', bota: 'Botas', amuleto: 'Amuletos', anel: 'Anéis', avulso: 'Outros' }, criatura: { dragao: 'Dragões', reptil: 'Répteis', inseto: 'Insetos', morto: 'Mortos', orc: 'Orcs', minotauro: 'Minotauros', humano: 'Humanos', anao: 'Anões', demonio: 'Demônios', animal: 'Animais', gigante: 'Gigantes', elemental: 'Elementais', aquatico: 'Aquáticos' } };
+  const PERIODOS = { semana: { nome: 'Esta semana' }, sempre: { nome: 'Desde sempre' } };
   const RECADOS = { bug: 'Bug', sugestao: 'Sugestão', jogo: 'Jogo novo' };
 
   let config = Preferencias.ler(), partida = null, vista = 'mesa', S = 1;
@@ -371,16 +372,17 @@
         e.preventDefault();
         const nome = $('#apelido').value.trim(); if (!nome) return $('#apelido').focus();
         Preferencias.salvar({ apelido: nome }); config.apelido = nome;
-        let pos = Ranking.salvar(nome, r), t = pos ? `${nome} ficou em ${pos}º lugar neste aparelho.` : 'Não entrou nos 10 melhores.';
+        let pos = Ranking.salvar(nome, r), periodo = 'sempre', t = pos ? `${nome} ficou em ${pos}º lugar neste aparelho.` : 'Não entrou nos 10 melhores.';
         if (Rede.ligada) {
           $('button', f).disabled = true; $('button', f).textContent = 'Assinando';
-          try { const x = await Rede.salvar(nome, r); pos = x.posicao; t = x.recorde ? `${nome} está em ${pos}º no ranking.` : `Seu recorde continua: ${x.pontos} pontos, em ${pos}º.`; }
+          try { const x = await Rede.salvar(nome, r); pos = x.posicao; t = x.recorde ? `${nome} está em ${pos}º no ranking.` : `Seu recorde continua: ${x.pontos} pontos, em ${pos}º.`;
+            if (x.semana) { pos = x.semana.posicao; periodo = 'semana'; t += ` Na semana, ${pos}º.`; } }
           catch { t = `Sem conexão com o ranking. ${t}`; }
           if (!f.isConnected) return;
         }
         f.innerHTML = `<label data-t></label>${pos ? '<button type="button" class="b claro">Ver o caderno</button>' : ''}`;
         preencher(f, [t]); avisar(t); arrumarMesa();
-        const b = $('button', f); if (b) { b.onclick = () => abrir('ranking', { jogo: r.jogo, modo: r.modo, dificuldade: r.dificuldade, resposta: r.resposta, nova: pos }); b.focus({ preventScroll: true }); }
+        const b = $('button', f); if (b) { b.onclick = () => abrir('ranking', { jogo: r.jogo, modo: r.modo, dificuldade: r.dificuldade, resposta: r.resposta, periodo, nova: pos }); b.focus({ preventScroll: true }); }
       };
     }
     const l = p.historico.slice(-10).map(h => ({ acertou: h.acertou, img: (h.item ?? h.lugar).img, nome: h.item?.nome ?? h.lugar.cidade })), em = $('#figurinhas');
@@ -416,22 +418,23 @@
     },
 
     ranking(dados = {}) {
-      const f = { jogo: config.jogo, modo: config.modo, dificuldade: config.dificuldade, resposta: config.resposta, ...dados };
+      const f = { periodo: 'semana', jogo: config.jogo, modo: config.modo, dificuldade: config.dificuldade, resposta: config.resposta, ...dados };
       folha.setAttribute('aria-label', 'Ranking');
-      folha.innerHTML = `<button class="fechar" data-fechar>Fechar</button><div class="pagina"><h2>Ranking<small>${Rede.ligada ? 'de todo mundo' : 'deste aparelho'}</small></h2><div class="filtros"></div><div class="tabela" tabindex="0"></div><p class="pe">${Rede.ligada ? 'Cada um aparece uma vez, com a melhor partida.' : 'Só entra quem jogou aqui, nesta máquina.'}</p></div>`;
+      folha.innerHTML = `<button class="fechar" data-fechar>Fechar</button><div class="pagina"><h2>Ranking<small>${Rede.ligada ? 'de todo mundo' : 'deste aparelho'}</small></h2><div class="filtros"></div><div class="tabela" tabindex="0"></div><p class="pe">${Rede.ligada ? 'Vale a melhor partida de cada um. A semana zera toda segunda.' : 'Só entra quem jogou aqui, nesta máquina.'}</p></div>`;
       let vez = 0;
       const desenhar = async () => {
         const m = f.jogo === 'mapa', fixa = m || f.jogo === 'preco', grupo = (c, lista) => `<div role="group">${Object.entries(lista).map(([v, o]) => `<button data-f="${c}" data-v="${v}" aria-pressed="${f[c] === v}">${o.nome}</button>`).join('')}</div>`;
-        $('.filtros', folha).innerHTML = grupo('jogo', JOGO) + (m ? '' : grupo('modo', MODOS)) + grupo('dificuldade', DIFICULDADES) + (fixa ? '' : grupo('resposta', RESPOSTAS));
+        $('.filtros', folha).innerHTML = grupo('periodo', PERIODOS) + grupo('jogo', JOGO) + (m ? '' : grupo('modo', MODOS)) + grupo('dificuldade', DIFICULDADES) + (fixa ? '' : grupo('resposta', RESPOSTAS));
         const t = $('.tabela', folha), esta = ++vez;
-        let l = Ranking.listar(m ? { jogo: 'mapa', dificuldade: f.dificuldade } : { ...f, resposta: fixa ? 'escolher' : f.resposta });
+        const semana = f.periodo === 'semana';
+        let l = Ranking.listar(m ? { jogo: 'mapa', dificuldade: f.dificuldade } : { ...f, resposta: fixa ? 'escolher' : f.resposta }).filter(r => !semana || r.data >= Util.segunda());
         if (Rede.ligada) {
           t.innerHTML = '<p>Abrindo o caderno.</p>';
-          try { l = (await Rede.listar(f)).map(r => ({ ...r, data: r.data.toLocaleDateString('sv') })); }
+          try { l = (await Rede.listar(f, semana)).map(r => ({ ...r, data: r.data.toLocaleDateString('sv') })); }
           catch { if (esta === vez && t.isConnected) $('.pe', folha).textContent = 'Sem conexão. Aqui está só o que foi jogado nesta máquina.'; }
           if (esta !== vez || !t.isConnected) return;
         }
-        t.innerHTML = `<table><thead><tr><th></th><th>${l.length ? 'Nome' : 'Ninguém assinou esta página ainda.'}</th><th class="n">${l.length ? 'Pontos' : ''}</th><th class="n">${l.length ? 'Certos' : ''}</th><th class="n so-largo">${l.length ? 'Dia' : ''}</th></tr></thead><tbody>${Array.from({ length: 10 }, (_, n) =>
+        t.innerHTML = `<table><thead><tr><th></th><th>${l.length ? 'Nome' : semana ? 'Ninguém assinou nesta semana ainda.' : 'Ninguém assinou esta página ainda.'}</th><th class="n">${l.length ? 'Pontos' : ''}</th><th class="n">${l.length ? 'Certos' : ''}</th><th class="n so-largo">${l.length ? 'Dia' : ''}</th></tr></thead><tbody>${Array.from({ length: 10 }, (_, n) =>
           `<tr class="${dados.nova === n + 1 ? 'nova' : ''}"><td>${n + 1}.</td><td><b data-t></b></td><td class="n" data-t></td><td class="n" data-t></td><td class="n so-largo" data-t></td></tr>`).join('')}</tbody></table>`;
         preencher(t, Array.from({ length: 10 }, (_, n) => { const r = l[n]; return r ? [r.apelido, r.pontos, `${r.acertos}/${r.rodadas}`, r.data.split('-').reverse().slice(0, 2).join('/')] : ['', '', '', '']; }).flat());
       };

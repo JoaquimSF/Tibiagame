@@ -305,4 +305,5 @@ footer{position:fixed;left:0;right:0;bottom:0;height:24px;padding:0 14px;display
 .empe.jogando .veredito{grid-template-columns:1fr;padding:14px}
 .empe .recado{grid-template-columns:1fr;overflow:auto}.empe .recado textarea{min-height:120px}
 .empe .folhas{grid-template-columns:1fr;overflow:auto}.empe .folhas section{grid-template-rows:auto auto auto}.empe .casa{min-height:120px}
+.empe .filtros{font-size:21px;gap:0 14px}.empe .filtros button{padding:3px 7px 5px}.empe .pagina h2 small{font-size:20px}.empe .pagina h2{font-size:46px}.empe .pagina table{font-size:21px}.empe .pagina th{font-size:18px}.empe .pagina :is(td,th){padding:0 4px}.empe .pagina td b{max-width:118px}.empe .pagina .pe{font-size:18px;line-height:1.1}
 .empe .abas{overflow:auto}.empe .pagina{padding-left:92px;padding-right:14px}.empe .so-largo{display:none}

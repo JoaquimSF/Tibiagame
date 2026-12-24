@@ -24,6 +24,8 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
     const d = new Date(), dois = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
   };
+  // A semana do ranking é a segunda-feira em que ela começa.
+  function segunda(data = hoje()) { const d = new Date(`${data}T00:00:00Z`); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }
   function embaralhar(lista, aleatorio = Math.random) {
     const r = [...lista];
     for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(aleatorio() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
@@ -195,5 +197,5 @@ const { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedb
     salvar(obj) { gravar('preferencias', { ...Preferencias.ler(), ...obj }); },
   };
 
-  return { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util: { hoje, embaralhar, ler, gravar, limpar } };
+  return { JOGOS, DIFICULDADES, criarPartida, conferirNome, Ranking, Colecao, Feedback, Preferencias, Util: { hoje, segunda, embaralhar, ler, gravar, limpar } };
 })();

@@ -9,25 +9,40 @@ service cloud.firestore {
     // Desafio já registrado não muda mais.
     function mantem(c) { return !(c in resource.data) || request.resource.data.get(c, -1) == resource.data[c]; }
 
-    match /ranking/{tabela}/nomes/{uid} {
-      function placarValido(d) {
-        let mapa = tabela.matches('mapa_.*');
-        let dobro = tabela.matches('.*_facil_.*') ? 2 : tabela.matches('.*_medio_.*') ? 3 : 4;
-        return d.keys().hasOnly(['apelido', 'pontos', 'acertos', 'rodadas', 'quando']) && apelidoValido(d) && d.quando == request.time
-          && d.pontos is int && d.acertos is int && d.rodadas is int && d.pontos > 0
-          && d.acertos >= 0 && d.acertos <= d.rodadas
-          && d.rodadas <= (mapa ? 5 : tabela.matches('.*_classico_.*') ? 10 : 2000)
-          && d.pontos <= (mapa ? d.rodadas * 1000 : d.acertos * 100 * dobro);
-      }
-      allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && tabela.matches('^((item|criatura)_(classico|sobrevivencia)_(facil|medio|dificil)_(escolher|escrever)|preco_(classico|sobrevivencia)_(facil|medio|dificil)_escolher|mapa_classico_(facil|medio|dificil)_escolher)$')
-        && placarValido(request.resource.data)
+    function dia(t) { return timestamp.date(int(t.split('-')[0]), int(t.split('-')[1]), int(t.split('-')[2])); }
+    function dataValida(t) { return t.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function tabelaValida(tabela) {
+      return tabela.matches('^((item|criatura)_(classico|sobrevivencia)_(facil|medio|dificil)_(escolher|escrever)|preco_(classico|sobrevivencia)_(facil|medio|dificil)_escolher|mapa_classico_(facil|medio|dificil)_escolher)$');
+    }
+    function placarValido(tabela, d) {
+      let mapa = tabela.matches('mapa_.*');
+      let dobro = tabela.matches('.*_facil_.*') ? 2 : tabela.matches('.*_medio_.*') ? 3 : 4;
+      return d.keys().hasOnly(['apelido', 'pontos', 'acertos', 'rodadas', 'quando']) && apelidoValido(d) && d.quando == request.time
+        && d.pontos is int && d.acertos is int && d.rodadas is int && d.pontos > 0
+        && d.acertos >= 0 && d.acertos <= d.rodadas
+        && d.rodadas <= (mapa ? 5 : tabela.matches('.*_classico_.*') ? 10 : 2000)
+        && d.pontos <= (mapa ? d.rodadas * 1000 : d.acertos * 100 * dobro);
+    }
+    // Só o dono do registro grava, e só para melhorar.
+    function podeAssinar(tabela, uid) {
+      return request.auth != null && request.auth.uid == uid && tabelaValida(tabela) && placarValido(tabela, request.resource.data)
         && (resource == null || request.resource.data.pontos > resource.data.pontos);
     }
 
+    match /ranking/{tabela}/nomes/{uid} {
+      allow read: if true;
+      allow create, update: if podeAssinar(tabela, uid);
+    }
+
+    // O nome da página é a segunda-feira. Só a semana de agora, com folga para os fusos.
+    match /semanas/{segunda}/{tabela}/{uid} {
+      allow read: if true;
+      allow create, update: if dataValida(segunda) && dia(segunda).dayOfWeek() == 1
+        && dia(segunda) < request.time + duration.value(14, 'h') && dia(segunda) > request.time - duration.value(180, 'h')
+        && podeAssinar(tabela, uid);
+    }
+
     match /diarios/{data}/nomes/{uid} {
-      function dia() { return timestamp.date(int(data.split('-')[0]), int(data.split('-')[1]), int(data.split('-')[2])); }
       function diaValido(d) {
         return d.keys().hasOnly(['apelido', 'monstro', 'lugar', 'grupos', 'fila', 'pontos', 'quando']) && apelidoValido(d) && d.quando == request.time
           && notaValida(d, 'monstro') && notaValida(d, 'lugar') && notaValida(d, 'grupos') && notaValida(d, 'fila')
@@ -36,8 +51,8 @@ service cloud.firestore {
       allow read: if true;
       // Só o dia de hoje, com folga para os fusos e para quem termina depois da meia-noite.
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && dia() < request.time + duration.value(14, 'h') && dia() > request.time - duration.value(38, 'h')
+        && dataValida(data)
+        && dia(data) < request.time + duration.value(14, 'h') && dia(data) > request.time - duration.value(38, 'h')
         && diaValido(request.resource.data)
         && (resource == null || (mantem('monstro') && mantem('lugar') && mantem('grupos') && mantem('fila')));
     }
