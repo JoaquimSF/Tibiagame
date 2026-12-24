@@ -196,7 +196,7 @@ const JogoDiario = (() => {
   }
   function fim() {
     op.enviar?.();
-    const r = resposta(), outro = Diarios.TIPOS.find(t => !Diarios.abrir(t, p.data).acabou), largo = p.tipo === 'grupos' || p.tipo === 'fila', texto = `${Diarios.texto(p)}\n${location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://que-item-e-esse.netlify.app/'}`;
+    const r = resposta(), outro = Diarios.TIPOS.find(t => !Diarios.abrir(t, p.data).acabou), largo = p.tipo === 'grupos' || p.tipo === 'fila', texto = `${Diarios.texto(p)}\n${location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://tibiajogos.netlify.app/'}`;
     op.estado('');
     moldura(`Edição nº ${Diarios.edicao(p.data)}`, `<div class="fim-dia ${largo ? 'largo' : ''}"><div class="carta">${r.arte}</div>
       <div class="conta"><h3 class="${r.titulo.length > 11 ? 'longo' : ''}">${!p.acertou && !largo ? 'Era ' : ''}${r.titulo}</h3><p>${p.acertou ? 'Conseguiu' : 'Hoje não deu'}: ${Diarios.placar(p)}.${r.nota ? ` ${r.nota}` : ''}</p>
