@@ -1,6 +1,6 @@
 # Que item é esse?
 
-Jogar: https://joaquimsf.github.io/Tibiagame/
+Jogar: https://que-item-e-esse.netlify.app/
 
 Jogos de adivinhação do mundo de Tibia, numa lan house de 2005: item, monstro, preço, mapa e quatro desafios que mudam todo dia.
 
