@@ -1,0 +1,36 @@
+/* Só o que o jogo do mapa tem a mais que estilo.css. Vive dentro de #tela, por isso cqw e cqh. */
+.mapa-jogo.rodada{grid-template:auto auto minmax(0,1fr)/35cqw minmax(0,1fr)}
+.mapa-jogo .topo,.mapa-jogo .tempo{grid-column:1/-1}
+.mapa-pista{display:flex;flex-direction:column;gap:1.5cqh;padding:1.8cqh 1.6cqw 3.4cqh 3cqw;min-height:0}
+.mapa-pista h2{font:400 5.2cqw/.8 var(--pixel)}
+.mapa-perto{width:30.4cqw;height:30.4cqw;flex:none;border-radius:3px;box-shadow:0 0 0 .4cqw var(--tinta)}
+.mapa-dica{margin-top:.6cqh;line-height:1.3;font-weight:700}
+.mapa-confirmar{margin-top:auto;font:400 5.4cqw/1 var(--pixel);padding:.9cqh 0 1.7cqh;background:var(--azul)}
+.mapa-confirmar:hover{background:#2f60dd}
+.mapa-confirmar kbd{font-size:.34em}
+.mapa-confirmar:disabled{background:#c3d1d5;color:#4d5a6b;box-shadow:none;cursor:default;translate:none}
+.mapa-confirmar:disabled kbd{opacity:.45}
+.mapa-mundo{position:relative;min-width:0;min-height:0;margin-top:1.8cqh;border-left:.4cqw solid var(--tinta);border-top:.4cqw solid var(--tinta);background:#369}
+.mapa-mundo canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.mapa-mundo canvas.mapa-arrasta{cursor:grabbing}
+#tela .mapa-mundo canvas:focus-visible{outline-color:#ffd34d;outline-offset:-.4cqw}
+.mapa-zoom{position:absolute;right:2cqw;top:2cqh;display:grid;gap:1.2cqh}
+.mapa-zoom .b{width:max(34px,4cqw);height:max(34px,4cqw);padding:0 0 .5cqh;font:400 4.4cqw/1 var(--pixel)}
+.mapa-zoom .b:disabled{background:#c9d8dc;color:#4d5a6b;box-shadow:none;cursor:default}
+.mapa-faixa.veredito{position:absolute;grid-area:auto;left:0;right:0;bottom:0;height:25cqh;padding:0 5cqw 1.5cqh;border-radius:0;box-shadow:0 -.4cqw 0 var(--tinta)}
+/* Errar aqui é só ter ficado longe: azul da casa, nada de vermelho. */
+.mapa-faixa.veredito:not(.sim){background:#2b3f6b}
+.mapa-carga{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:3cqh;font-size:max(13px,2.4cqw);font-weight:700}
+.mov .mapa-faixa{animation:mapa-sobe .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes mapa-sobe{from{transform:translateY(100%)}}
+
+/* tela em pé: a pista em cima, o mundo embaixo */
+@container (max-aspect-ratio:1/1){
+  .mapa-jogo.rodada{grid-template:auto auto auto minmax(0,1fr)/100%}
+  .mapa-pista{display:grid;grid-template:auto auto 1fr/38cqw 1fr;gap:1cqh 4cqw;padding:1.5cqh 3cqw 0}
+  .mapa-perto{grid-row:1/-1;width:38cqw;height:38cqw}
+  .mapa-pista h2{font-size:8cqw}
+  .mapa-confirmar{align-self:end;font-size:9cqw}
+  .mapa-zoom .b{width:44px;height:44px;font-size:30px}
+  .mapa-faixa.veredito{gap:0 3cqw}
+}
