@@ -330,12 +330,12 @@ footer{position:fixed;left:0;right:0;bottom:0;height:24px;padding:0 14px;display
 .empe .portal::before{display:none}.empe .portal .alvo{isolation:isolate}
 .empe .portal .alvo::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:min(74cqw,40cqh);height:min(84cqw,46cqh);translate:-50% -50%;border-radius:50% 50% 8% 8%/42% 42% 6% 6%;background:radial-gradient(ellipse,#fff 0 22%,#ecd3ff 48%,#a45bea 82%,#5a219f);box-shadow:0 0 0 2cqw #39415f}
 .empe .ajudas{position:relative;z-index:1;inset:auto}
-.empe:not(.jogando) .escolhas .linha{gap:0 2px}.empe:not(.jogando) .op{padding-inline:5px}.empe:not(.jogando) .capa{padding-top:2cqh}.empe:not(.jogando) .explica{line-height:1.15;font-size:11px}
+.empe:not(.jogando) .escolhas .linha{gap:0 2px}.empe:not(.jogando) .op{padding-inline:max(5px,1.4cqw)}.empe:not(.jogando) .capa{padding-top:2cqh}.empe:not(.jogando) .explica{line-height:1.15;font-size:11px}
 .empe .folhas{grid-auto-rows:max-content}.empe .casas{grid-template:none/repeat(3,minmax(0,1fr))}.empe .folhas header{flex-wrap:wrap;gap:8px 10px;padding-bottom:6px}.empe .folhas .casa{padding:3px}
 .empe:not(.jogando) .escolhas{gap:0 2cqw;padding-top:3px;line-height:1.25}.empe:not(.jogando) .op{padding-block:2px 3px}.empe:not(.jogando) .capa{padding-bottom:1cqh}.empe:not(.jogando) .explica{min-height:0}
 .empe:not(.jogando) .capa .jogar{font-size:7.4cqw}
 .casa .arte canvas{max-width:100%;max-height:var(--alto);object-fit:contain}.casas[style*="--col:6"] .casa{font-size:15px}
-.empe:not(.jogando) .op.caixa{padding-left:17px}
+.empe:not(.jogando) .op.caixa{padding-left:max(17px,4.4cqw)}
 
 /* ---------- outfit, bonecos e moedas ---------- */
 .capa h1.t-outfit,.capa h1.t-outfitrubinot{font-size:12cqw;line-height:.84}
@@ -353,6 +353,6 @@ footer{position:fixed;left:0;right:0;bottom:0;height:24px;padding:0 14px;display
 .empe #mascotes .rubini{scale:3;left:816px;top:930px}.empe #mascotes .dukoth{left:610px;top:1030px}.empe #mascotes .buozzi{left:1140px;top:1030px}.empe #mascotes .brino{left:560px;top:1230px}.empe #mascotes .cateroid{left:1200px;top:1230px}
 .empe #mascotes .moeda{left:900px;top:1270px}.empe #mascotes .moeda2{left:760px;top:1300px}.empe #mascotes .moeda3{left:1040px;top:1300px}
 .empe #mascotes .balao{left:520px;top:880px}.empe #mascotes .balao2{left:1230px;top:880px}
-.empe:not(.jogando) .escolhas{font-size:11.5px}.empe:not(.jogando) .explica{font-size:10.5px}.empe:not(.jogando) .capa h1{font-size:11cqw}.empe:not(.jogando) .capa h1:is(.t-rubinot,.t-quiz){font-size:9cqw}
+.empe:not(.jogando) .escolhas{font-size:max(11.5px,2.45cqw)}.empe:not(.jogando) .explica{font-size:max(10.5px,2.15cqw)}.empe:not(.jogando) .capa h1{font-size:11cqw}.empe:not(.jogando) .capa h1:is(.t-rubinot,.t-quiz){font-size:9cqw}
 .empe #mascotes{z-index:1}
-.empe:not(.jogando) .do-rubinot+fieldset .op{padding-inline:2px}.empe .filtros [role=group]{flex-wrap:wrap}
+.empe:not(.jogando) .do-rubinot+fieldset .op{padding-inline:max(2px,min(1.4cqw,(100cqw - 340px)/12))}.empe .filtros [role=group]{flex-wrap:wrap}
