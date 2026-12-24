@@ -47,6 +47,23 @@ const LISTA = {
     'Blessed Ankh,Magic Light Wand,Scythe,Behemoth Claw,Demon Horn,Teddy Bear,Lyre,Lute,Red Rose',
     "Voodoo Doll,Ferumbras' Hat"],
 };
+// Acréscimos entram por data e no fim da lista: assim os desafios de um dia já publicado não mudam.
+const NOVOS = {
+  '2026-12-25': {
+    espada: ['Longsword,Sword,Carlin Sword,Sabre,Crystal Sword', 'Machete,Rapier,Pharaoh Sword,Relic Sword,Broadsword,Epee,Poison Dagger', 'Twiceslicer,Berserker,Runed Sword,Zaoan Sword,Mystic Blade'],
+    machado: ['Hatchet,Axe', 'Sickle,Obsidian Lance,Beastslayer Axe,Headchopper,Daramian Waraxe,Titan Axe', 'Vile Axe,Twin Axe,Heroic Axe,Executioner'],
+    clava: ['Mace,Battle Hammer', 'Taurus Mace,Daramian Mace,Crowbar,Furry Club,Diamond Sceptre,Dragonbone Staff', 'Onyx Flail,Blessed Sceptre,Jade Hammer,Chaos Mace,Cowtana'],
+    distancia: ['', 'Modified Crossbow,Ornate Crossbow', "Yol's Bow,Rift Bow,Umbral Bow"],
+    varinha: ['Moonlight Rod', 'Terra Rod,Wand of Dragonbreath,Wand of Voodoo,Wand of Starstorm', 'Glacial Rod,Wand of Defiance,Ogre Scepta'],
+    capacete: ['Brass Helmet,Chain Helmet,Santa Hat', "Iron Helmet,Strange Helmet,Pirate Hat,Party Hat,Witch Hat,Zaoan Helmet,Post Officer's Hat,Bandana", 'Jester Hat,Ragnir Helmet,Krimhorn Helmet,Horseman Helmet'],
+    armadura: ['Paladin Armor,Chain Armor', "Doublet,Jacket,Magician's Robe,Pirate Shirt", "Ranger's Cloak,Swamplair Armor"],
+    calca: ['', 'Pirate Knee Breeches,Magma Legs,Zaoan Legs', 'Dragon Scale Legs'],
+    bota: ['', 'Fur Boots,Lightning Boots,Magma Boots,Coconut Shoes', 'Metal Spats,Depth Calcei,Oriental Shoes,Yetislippers,Guardian Boots'],
+    escudo: ['Plate Shield,Dwarven Shield', 'Steel Shield,Battle Shield,Norse Shield,Rose Shield,Eagle Shield', "Nightmare Shield,Tusk Shield,Snake God's Wristguard,Spellscroll of Prophecies"],
+    amuleto: ['Crystal Necklace', 'Bronze Amulet,Elven Amulet,Ruby Necklace,Star Amulet', 'Magma Amulet,Glacier Amulet,Lightning Pendant,Sacred Tree Amulet,Beetle Necklace,Bonfire Amulet'],
+    avulso: ['Fish,Meat,Grapes,Banana,Carrot', 'Cherry,Pineapple,Candelabrum,Panda Teddy,Santa Doll,Saw,Cleaver,Rolling Pin,Vial,Watch,Kitchen Knife', 'Stuffed Dragon,Dragon Claw'],
+  },
+};
 const TITULO_NO_BANCO = { 'Soft Boots': 'Pair of Soft Boots' };
 
 const db = new DatabaseSync(process.argv[2], { readOnly: true });
@@ -113,7 +130,7 @@ function escreverDica(r, nome) {
 }
 
 const itens = [];
-for (const [tipo, niveis] of Object.entries(LISTA)) niveis.forEach((nomes, i) => {
+for (const [desde, lista] of [[undefined, LISTA], ...Object.entries(NOVOS)]) for (const [tipo, niveis] of Object.entries(lista)) niveis.forEach((nomes, i) => {
   for (const nome of nomes.split(',').filter(Boolean)) {
     const r = buscaItem.get(TITULO_NO_BANCO[nome] ?? nome);
     if (!r?.image) { console.warn('sem imagem:', nome); continue; }
@@ -121,7 +138,7 @@ for (const [tipo, niveis] of Object.entries(LISTA)) niveis.forEach((nomes, i) =>
     // Os famosos vêm antes, então entre dois contornos iguais fica o mais conhecido.
     const igual = itens.find(o => semelhanca(o.forma, forma) >= IGUAL);
     if (igual) { console.warn(`contorno igual: ${nome} sai, fica ${igual.nome}`); continue; }
-    itens.push({ id: r.article_id, nome, tipo, img: `data:image/gif;base64,${gif.toString('base64')}`, fama: i + 1, dica: escreverDica(r, nome), ...quemPaga(r.article_id), forma });
+    itens.push({ id: r.article_id, nome, tipo, img: `data:image/gif;base64,${gif.toString('base64')}`, fama: i + 1, dica: escreverDica(r, nome), ...quemPaga(r.article_id), desde, forma });
   }
 });
 for (const a of itens) a.parecidos = itens.filter(b => b !== a && parecido(a.forma, b.forma)).map(b => b.id);

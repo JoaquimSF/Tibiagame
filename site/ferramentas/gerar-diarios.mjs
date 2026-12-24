@@ -8,7 +8,7 @@ const db = new DatabaseSync(process.argv[2], { readOnly: true }), daLista = new 
 
 const GOLPES = { physical: 'Físico', earth: 'Terra', fire: 'Fogo', ice: 'Gelo', energy: 'Energia', death: 'Morte', holy: 'Sagrado' };
 // Sem nível no bestiário, da nossa lista, só os chefes.
-const NIVEL = { Trivial: 0, Easy: 1, Medium: 2, Hard: 3 }, CHEFE = 4;
+const NIVEL = { Harmless: 0, Trivial: 0, Easy: 1, Medium: 2, Hard: 3 }, CHEFE = 4;
 const ficha = db.prepare('SELECT * FROM creature WHERE article_id = ?');
 const fichas = CRIATURAS.map(c => {
   const f = ficha.get(c.id);
@@ -24,10 +24,10 @@ const ligacoes = [
   ['jeito', 'Pedem level 80 ou mais', ids("SELECT item_id i FROM item_attribute WHERE name = 'level' AND CAST(value AS INTEGER) >= 80")],
   ...['Rashid', "Nah'Bob", 'Alesar', 'Haroun', 'Yaman', 'H.L.', 'Esrik'].map(n => ['compra', `${n} compra`, ids('SELECT o.item_id i FROM npc_offer_buy o JOIN npc n ON n.article_id = o.npc_id WHERE n.title = ?', n)]),
   // Só monstro famoso: ninguém decora o que cai de Plaguesmith.
-  ...CRIATURAS.filter(c => c.fama === 1).map(c => ['cai', `Caem de ${c.nome}`, ids('SELECT item_id i FROM creature_drop WHERE creature_id = ?', c.id)]),
+  ...CRIATURAS.filter(c => c.fama === 1).map(c => ['cai', `Caem de ${c.nome}`, ids('SELECT item_id i FROM creature_drop WHERE creature_id = ?', c.id), ...(c.desde ? [c.desde] : [])]),
 ].filter(([, , l]) => l.filter(id => ITENS.find(i => i.id === id).fama <= 2).length >= 4);
 
-writeFileSync(new URL('../diarios-dados.js', import.meta.url), `// Gerado por ferramentas/gerar-diarios.mjs. Ficha: [experiência, sofre mais com, dificuldade]. Ligação: [jeito, nome, itens].
+writeFileSync(new URL('../diarios-dados.js', import.meta.url), `// Gerado por ferramentas/gerar-diarios.mjs. Ficha: [experiência, sofre mais com, dificuldade]. Ligação: [jeito, nome, itens, desde].
 const FICHAS = ${JSON.stringify(Object.fromEntries(fichas))};
 const LIGACOES = [\n${ligacoes.map(l => JSON.stringify(l)).join(',\n')}\n];\n`);
 console.log(fichas.length, 'fichas;', ligacoes.length, 'ligações');

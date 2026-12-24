@@ -26,7 +26,15 @@ const JogoDiario = (() => {
       <h2>Diário do Aventureiro</h2><div class="materias">${Diarios.TIPOS.map(t => {
         const x = Diarios.abrir(t), n = x.jogadas.length;
         return `<article><h3>${CURTO[t]}</h3><p>${RESUMO[t]}</p><button data-dia="${t}" class="${x.acabou ? x.acertou ? 'carimbo' : 'carimbo nao' : ''}">${x.acabou ? x.acertou ? 'Conseguiu' : 'Não foi' : n ? 'Continuar' : 'Jogar'}</button></article>`;
-      }).join('')}</div><p class="prox">Cada um só pode ser jogado uma vez. Próxima edição em <b class="relogio">${falta()}</b></p>${Rede.ligada ? '<section class="placar-dia"></section>' : ''}</div>`;
+      }).join('')}</div><p class="prox">Cada um só pode ser jogado uma vez. Próxima edição em <b class="relogio">${falta()}</b></p>${Rede.ligada ? '<section class="placar-dia"></section>' : ''}${seusNumeros()}</div>`;
+  }
+  function seusNumeros() {
+    const l = Diarios.TIPOS.map(t => [t, Diarios.numeros(t)]); if (!l.some(([, s]) => s.jogos)) return '';
+    return `<section class="numeros"><h3>Seus números</h3><div>${l.map(([t, s]) => {
+      const grupos = t === 'grupos', maior = Math.max(1, ...s.vezes), nome = n => grupos ? n : n + 1;
+      return `<article><h4>${CURTO[t]}</h4>${s.jogos ? `<p>Acertou ${s.vitorias} de ${s.jogos} (${Math.round(100 * s.vitorias / s.jogos)}%)</p><p>Sequência ${s.seguidas}, recorde ${s.melhor}</p>
+        <div class="barras" role="img" aria-label="${grupos ? 'Vitórias por número de erros' : 'Vitórias por tentativa'}: ${s.vezes.map((v, n) => `${nome(n)}, ${v}`).join('; ')}">${s.vezes.map((v, n) => `<span class="${v ? '' : 'zero'}"><u>${v || ''}</u><i style="height:${Math.round(44 * v / maior)}px"></i>${nome(n)}</span>`).join('')}</div><small>${grupos ? 'erros até acertar' : 'tentativa em que acertou'}</small>` : '<p>Ainda não jogou.</p>'}</article>`;
+    }).join('')}</div></section>`;
   }
   // Placar de hoje, no pé do jornal. O nome entra por textContent: foi outra pessoa que escreveu.
   async function placarDoDia(onde, enviar) {
@@ -188,7 +196,7 @@ const JogoDiario = (() => {
   }
   function fim() {
     op.enviar?.();
-    const r = resposta(), outro = Diarios.TIPOS.find(t => !Diarios.abrir(t, p.data).acabou), largo = p.tipo === 'grupos' || p.tipo === 'fila', texto = Diarios.texto(p);
+    const r = resposta(), outro = Diarios.TIPOS.find(t => !Diarios.abrir(t, p.data).acabou), largo = p.tipo === 'grupos' || p.tipo === 'fila', texto = `${Diarios.texto(p)}\n${location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://joaquimsf.github.io/Tibiagame/'}`;
     op.estado('');
     moldura(`Edição nº ${Diarios.edicao(p.data)}`, `<div class="fim-dia ${largo ? 'largo' : ''}"><div class="carta">${r.arte}</div>
       <div class="conta"><h3 class="${r.titulo.length > 11 ? 'longo' : ''}">${!p.acertou && !largo ? 'Era ' : ''}${r.titulo}</h3><p>${p.acertou ? 'Conseguiu' : 'Hoje não deu'}: ${Diarios.placar(p)}.${r.nota ? ` ${r.nota}` : ''}</p>

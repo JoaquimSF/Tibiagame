@@ -15,7 +15,7 @@ const acertar = p => p.proxima().responder(p.item.nome);
 const jogarTudo = (p, acerta = () => true) => { while (!p.acabou) { p.proxima(); p.responder(acerta(p.rodada) ? p.item.nome : null); } return p; };
 
 // Itens
-assert(ITENS.length >= 150 && ITENS.length <= 210);
+assert(ITENS.length >= 300);
 assert.equal(new Set(ITENS.map(i => i.id)).size, ITENS.length);
 assert.equal(new Set(ITENS.map(i => i.nome)).size, ITENS.length);
 for (const i of ITENS) {

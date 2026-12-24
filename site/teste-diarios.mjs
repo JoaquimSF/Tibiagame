@@ -32,6 +32,10 @@ for (let n = -3; n < 365; n++) {
 }
 assert(new Set(vistos.monstro.slice(4, 104)).size >= 99); assert.equal(new Set(vistos.lugar.slice(4, 60)).size >= 50, true); assert(new Set(vistos.grupos).size > 350);
 
+// Acervo novo não muda desafio já publicado
+{ const de = t => { const c = Diarios.abrir(t, '2026-12-24').certo; return c.id ?? c.npc ?? c.map(x => x.id ?? x.ids); }; memoria.clear();
+  assert.deepEqual(Diarios.TIPOS.map(de), [1541, 'Golem Guardian', [[19915, 4974, 1743, 36722], [2306, 2310, 2330, 2553], [2541, 2305, 1756, 4950], [19812, 2410, 8640, 4937]], [1116, 1501, 1244, 8472, 4546, 25390]]); }
+
 // Monstro: cores, setas, repetido, oito chutes
 memoria.clear();
 const id = nome => CRIATURAS.find(c => c.nome === nome).id;
@@ -83,9 +87,17 @@ memoria.clear(); assert.deepEqual(Diarios.notas(data(0)), {}); vencer('monstro',
 { const g = abrir('grupos', 0); for (let k = 0; k < 4; k++) g.jogar(g.certo.map(x => x.ids[k])); }
 assert.deepEqual(Diarios.notas(data(0)), { monstro: 100, grupos: 0, fila: 75 });
 
+// Estatísticas: uma vez por dia, sequência só com dias colados, e quem jogou antes delas existirem entra
+memoria.clear(); vencer('monstro', 0); assert.deepEqual(Diarios.numeros('monstro', data(0)), { jogos: 1, vitorias: 1, seguidas: 1, melhor: 1, vezes: [1, 0, 0, 0, 0, 0, 0, 0] });
+memoria.delete('qiee:diarios-numeros'); assert.equal(Diarios.numeros('monstro', data(0)).jogos, 1); assert.equal(Diarios.numeros('monstro', data(0)).jogos, 1);
+{ const p = abrir('monstro', 1); p.jogar(CRIATURAS.find(c => c !== p.certo).id); p.jogar(p.certo.id); } { const s = Diarios.numeros('monstro', data(1)); assert.deepEqual([s.jogos, s.seguidas, s.vezes[1]], [2, 2, 1]); }
+vencer('monstro', 3); { const s = Diarios.numeros('monstro', data(3)); assert.deepEqual([s.jogos, s.vitorias, s.seguidas, s.melhor], [3, 3, 1, 2]); } assert.equal(Diarios.numeros('monstro', data(5)).seguidas, 0);
+{ const p = abrir('monstro', 4); for (const c of CRIATURAS.filter(c => c !== p.certo).slice(0, 8)) p.jogar(c.id); } { const s = Diarios.numeros('monstro', data(4)); assert.deepEqual([s.jogos, s.vitorias, s.seguidas, s.melhor], [4, 3, 0, 2]); }
+{ const g = abrir('grupos', 4); g.jogar(g.certo.map(x => x.ids[0])); g.certo.forEach(x => g.jogar(x.ids)); } assert.deepEqual(Diarios.numeros('grupos', data(4)).vezes, [0, 1, 0, 0]);
+
 // Dado estragado
 for (const lixo of ['{', 'null', '[]', '7', JSON.stringify({ data: data(0), jogadas: { monstro: [null, 'x'], lugar: 'a', grupos: [[1]], fila: [{}] } })]) {
-  memoria.set('qiee:diarios', lixo); memoria.set('qiee:diarios-seguidos', lixo);
-  for (const t of Diarios.TIPOS) assert.equal(abrir(t, 0).jogadas.length, 0); assert.equal(Diarios.seguidos(data(0)), 0);
+  memoria.set('qiee:diarios', lixo); memoria.set('qiee:diarios-seguidos', lixo); memoria.set('qiee:diarios-numeros', lixo);
+  for (const t of Diarios.TIPOS) assert.equal(abrir(t, 0).jogadas.length, 0); assert.equal(Diarios.seguidos(data(0)), 0); assert.equal(Diarios.numeros('fila', data(0)).jogos, 0);
 }
 console.log('ok');

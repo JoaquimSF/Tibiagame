@@ -50,7 +50,7 @@ export function naGrade(forma, lado = 24) {
 export function parecido(a, b) {
   if (semelhanca(a, b) >= PARECIDO) return true;
   const x = naGrade(a), y = naGrade(b), razao = x.proporcao / y.proporcao;
-  return razao > 0.85 && razao < 1.18 && semelhanca(x.grade, y.grade) >= PARECIDO;
+  return razao > 0.85 && razao < 1 / 0.85 && semelhanca(x.grade, y.grade) >= PARECIDO;
 }
 export function semelhanca(a, b) {
   let melhor = 0;

@@ -80,7 +80,7 @@
     mundo.style.transform = `translate(${tx}px,${ty}px) scale(${S})`;
     for (const e of [tela, frente]) Object.assign(e.style, { left: `${alvo.x}px`, top: `${alvo.y}px`, width: `${Math.round(alvo.w * S)}px`, height: `${Math.round(alvo.h * S)}px`, transform: `scale(${1 / S})`, borderRadius: empe && jogo ? '0' : '' });
   }
-  const estadoTela = (...c) => { tela.className = c.join(' '); raiz.dataset.luz = c[0] ?? ''; };
+  const estadoTela = (...c) => { tela.className = c.join(' '); raiz.dataset.luz = c[0] ?? ''; Som.tocar(c[0]); };
 
   // ---------- teclado ----------
   const FILEIRAS = [
@@ -359,7 +359,7 @@
     const r = p.resumo();
     const ruim = r.modo === 'sobrevivencia' ? r.acertos < 5 : r.acertos / r.rodadas < .4;
     limparEsperas(); JogoMapa.parar(); partida = null; $('#luz').style.opacity = 1; frente.innerHTML = '';
-    estadoTela(ruim ? 'travou' : ''); camera('mesa'); arrumarMesa(); desenharFichas();
+    estadoTela(ruim ? 'travou' : ''); if (!ruim) Som.tocar('fim'); camera('mesa'); arrumarMesa(); desenharFichas();
     imagem.innerHTML = `<div class="fecho"><div><h1>${r.modo === 'sobrevivencia' ? 'You are dead.' : ruim ? 'A máquina travou.' : r.acertos === r.rodadas ? 'Zerou a máquina!' : 'Acabou a ficha.'}</h1>
         <div class="soma ${r.pontos > 999 ? 'larga' : ''}">${r.pontos}<small>pontos</small></div><p>${r.acertos} de ${r.rodadas} ${r.jogo === 'mapa' ? 'lugares achados' : 'certos'}. Melhor sequência: ${r.melhor}. <span class="mudou"></span></p></div>
       <div class="acoes"><button class="b jogar" data-denovo data-foco>De novo</button><button class="b claro" data-inicio>Mudar modo</button></div>
@@ -506,10 +506,19 @@
   }
   folha.onclick = e => { if (e.target === folha || e.target.closest('[data-fechar]')) folha.close(); };
 
+  // ---------- som ----------
+  function rotularSom() {
+    const t = Som.mudo ? 'Som desligado' : 'Som ligado';
+    document.querySelectorAll('[data-som]').forEach(b => { b.textContent = t; b.classList.toggle('mudo', Som.mudo); });
+  }
+  rotularSom();
+
   // ---------- entrada ----------
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const d = b.dataset;
+    if ('som' in d) { Som.trocar(); return rotularSom(); }
+    Som.tocar('clique');
     if (d.abre) abrir(d.abre);
     else if (d.dia) { folha.close(); comecarDiario(d.dia); }
     else if (d.jogo) { config.jogo = d.jogo; guardarEscolhas(); inicio(); $('.jogar').focus({ preventScroll: true }); }
@@ -526,7 +535,9 @@
     else if (k === 'enter') { if (partida.respondida) seguir(); else $('.digitar')?.requestSubmit(); }
   }
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase(), t = tecla(k);
+    const k = e.key.toLowerCase(), t = tecla(k), digitando = e.target.matches('input:not([type=radio],[type=checkbox]),textarea');
+    if (digitando && !e.repeat) Som.tocar('tecla');
+    if (k === 'm' && !digitando && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) { Som.trocar(); rotularSom(); avisar($('#som').textContent); }
     if (t && !e.repeat) { t.classList.add('funda'); if (escrevendo() && partida) t.classList.add('acesa'); setTimeout(() => { t.classList.remove('funda'); if (escrevendo() && partida && k !== 'enter') t.classList.remove('acesa'); }, 170); }
     if (vista === 'mesa' && k === 'enter' && !e.repeat && !folha.open && (document.activeElement === document.body || $('#fichas').contains(document.activeElement))) { e.preventDefault(); return comecar(); }
     if (vista === 'mesa' || folha.open || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;

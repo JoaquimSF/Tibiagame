@@ -7,7 +7,7 @@ const { CRIATURAS, criarPartida, conferirNome } = new Function(`${ler('itens.js'
 const porId = new Map(CRIATURAS.map(c => [c.id, c])), porNome = new Map(CRIATURAS.map(c => [c.nome, c]));
 
 // Acervo
-assert(CRIATURAS.length >= 130 && CRIATURAS.length <= 170);
+assert(CRIATURAS.length >= 240);
 assert.equal(porId.size, CRIATURAS.length); assert.equal(porNome.size, CRIATURAS.length);
 assert.equal(new Set(CRIATURAS.map(c => c.dica)).size, CRIATURAS.length, 'dicas repetidas');
 for (const f of [1, 2, 3]) assert(CRIATURAS.filter(c => c.fama === f).length >= 40);

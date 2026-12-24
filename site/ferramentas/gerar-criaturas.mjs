@@ -188,6 +188,99 @@ const LISTA = {
     Quara Pincher | ~Clank! Clank! | =Crown Armor
     Deepling Scout | "Begjone, intrjuder!! | =Heavy Trident`],
 };
+// Acréscimos entram por data e no fim da lista: assim os desafios de um dia já publicado não mudam.
+const NOVOS = {
+  '2026-12-25': {
+    dragao: ['', '', `
+      Elder Wyrm | =Lightning Legs | vida
+      Draptor | ~EEHEEHEEHEEH | vida
+      Bashmu | =Violet Gem | vida`],
+    reptil: ['', `
+      Thornback Tortoise | =White Pearl | vida
+      Lizard Sentinel | ~Tssss! | =Halberd`, `
+      Killer Caiman | =Crocodile Boots | vida
+      Lizard Chosen | ~Grzzzzzzz! | =Cursed Shoulder Spikes
+      Draken Elite | "For ze emperor! | =Twiceslicer`],
+    inseto: ['', `
+      Larva | @Ankrahmun | vida
+      Scarab | =Daramian Mace | vida
+      Centipede | vida | +earth`, `
+      Ladybug | ~Nee Pah! | vida
+      Brimstone Bug | ~Chrrr! | =Sulphurous Stone
+      Spitter | ~Spotz! | =Time Ring
+      Lancer Beetle | ~Crump! | vida`],
+    morto: ['', `
+      Zombie | =Half-Eaten Brain | vida
+      Pirate Skeleton | =Bone Club | vida`, `
+      Undead Gladiator | "Bring it! | =Scimitar
+      Vampire Bride | "Dead is the new alive. | =Moonlight Rod
+      Nightstalker | "The sunlight is so depressing. | =Haunted Blade
+      Spectre | "Revenge ... is so ... sweet. | =Lyre
+      Gozzler | ~Huhuhuhuuu! | =Clerical Mace`],
+    orc: ['', `
+      Island Troll | "Hmmm, turtles | =Rope
+      Goblin Scavenger | "Shiny, shiny! | =Small Axe
+      Troll Champion | "Meee maity! | =Silver Amulet`],
+    minotauro: ['', '', `
+      Worm Priestess | =Purple Robe | =Taurus Mace
+      Minotaur Amazon | "I'll protect the herd! | =Cowbell`],
+    humano: ['', `
+      Pirate Buccaneer | =Sabre | =Battle Shield`, `
+      Barbarian Brutetamer | "To me, creatures of the wild! | =Fur Boots
+      Barbarian Bloodwalker | "CARNAGE! | =Beastslayer Axe
+      Crazed Beggar | "Hehehe! | =Rolling Pin
+      Dark Magician | "Killing you gets expensive! | =Necrotic Rod
+      Renegade Knight | "Feel my steel! | =Crown Legs`],
+    anao: ['', '', `
+      Dworc Venomsniper | "Grow truk grrrrr. | =Poison Dagger
+      Corym Skirmisher | ~Squeak! Squeak! | =Cheese Cutter`],
+    demonio: ['', `
+      Efreet | "Good wishes are for fairytales | =Heavy Machete
+      Werewolf | ~GRROARR | =Stone Skin Amulet`, `
+      Nightmare Scion | "Peak a boo, I killed you! | =Crown Helmet
+      Hellfire Fighter | =Fiery Heart | =Burnt Scroll
+      Demon Outcast | "Back in the evil business! | =Assassin Star
+      Defiler | =Glob of Acid Slime | vida
+      Vexclaw | "Power is miiiiine! | =Fire Mushroom
+      Gravedigger | "High Five! | =Safety Pin
+      Choking Fear | "Ah, sweet air... don't you miss it? | =Dead Weight`],
+    animal: [`
+      Polar Bear | ~GROARRR! | vida
+      Sheep | ~Maeh | =Wool
+      Dog | ~Wuff wuff | vida
+      Cat | ~Mew! | vida
+      Pig | ~Oink oink | vida`, `
+      Penguin | =Rainbow Trout | vida
+      Hyaena | ~Hou hou hou! | vida
+      Skunk | =Bulb of Garlic | vida
+      Boar | ~Grunt! Grunt! | vida
+      Squirrel | ~Chchch | =Walnut
+      Flamingo | =Downy Feather | vida
+      Terror Bird | ~Carrah! Carrah! | =Feather Headdress
+      Kongra | ~Hugah! | =Ape Fur
+      Merlkin | "Holy banana! | =Banana Sash`, `
+      Badger | =Beetroot | =Acorn
+      Sibang | ~Eeeeek! Eeeeek! | =Coconut
+      Mutated Tiger | =Sabretooth | =Angelic Axe
+      Midnight Panther | ~MEOW | vida
+      Toad | ~Ribbit! Ribbit! | =War Hammer`],
+    gigante: ['', `
+      Cyclops Drone | "Fee! Fie! Foe! Fum! | =Club Ring`, `
+      Ogre Shaman | "The spirits hunger! | =Skull Fetish
+      Orger | =Combat Knife | vida
+      Crystalcrusher | ~Creak! | vida
+      Orclops Doomhauler | "Me mash! | =Bone Toothpick
+      Glooth Golem | ~*slosh* | =Rubber Cap`],
+    elemental: ['', '', `
+      Leaf Golem | =Fir Cone | =Dowser
+      Lava Golem | =Blazing Bone | vida
+      Spit Nettle | =Grave Flower | vida
+      Magma Crawler | ~Crrroak! | =Fiery Heart`],
+    aquatico: ['', '', `
+      Deepling Guard | =Ornate Crossbow | vida
+      Crustacea Gigantica | ~Klonklonk | =Giant Crab Pincer`],
+  },
+};
 // Ficam pouco abaixo do limite da conta do contorno, mas o olho confunde.
 const CONFUNDEM = [['Bonelord', 'Elder Bonelord'], ['Elder Bonelord', 'Braindeath'], ['Bonelord', 'Braindeath'], ['Rotworm', 'Carrion Worm'], ['Elephant', 'Mammoth'], ['Rat', 'Cave Rat']];
 const ELEMENTOS = { physical: 'dano físico', fire: 'fogo', ice: 'gelo', energy: 'energia', earth: 'terra' };
@@ -213,13 +306,13 @@ function escreverFato(fato, r) {
 }
 
 const criaturas = [];
-for (const [tipo, niveis] of Object.entries(LISTA)) niveis.forEach((linhas, i) => {
+for (const [desde, lista] of [[undefined, LISTA], ...Object.entries(NOVOS)]) for (const [tipo, niveis] of Object.entries(lista)) niveis.forEach((linhas, i) => {
   for (const linha of linhas.split('\n').filter(l => l.trim())) {
     const [nome, ...fatos] = linha.split('|').map(p => p.trim());
     const r = buscaCriatura.get(nome);
     if (!r?.image) throw new Error(`sem imagem: ${nome}`);
     const gif = Buffer.from(r.image);
-    criaturas.push({ id: r.article_id, nome: r.title, tipo, img: `data:image/gif;base64,${gif.toString('base64')}`, vida: r.hitpoints, fama: i + 1, dica: `${fatos.map(f => escreverFato(f, r)).join('. ')}.`, forma: contorno(gif) });
+    criaturas.push({ id: r.article_id, nome: r.title, tipo, img: `data:image/gif;base64,${gif.toString('base64')}`, vida: r.hitpoints, fama: i + 1, dica: `${fatos.map(f => escreverFato(f, r)).join('. ')}.`, desde, forma: contorno(gif) });
   }
 });
 const confundem = (a, b) => CONFUNDEM.some(p => p.includes(a.nome) && p.includes(b.nome)) || parecido(a.forma, b.forma);

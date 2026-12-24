@@ -23,6 +23,9 @@ const Diarios = (() => {
     return embaralhar(lista, sorteioFixo(`${sal}${volta}`))[n - volta * lista.length];
   }
 
+  // O que entrou no acervo depois daquele dia fica de fora: o desafio já publicado não muda.
+  const daEpoca = (lista, data) => lista.filter(x => !(x.desde > data));
+
   // ---------- monstro ----------
   const fraco = c => FICHAS[c.id][1], iguaisNaFicha = (a, b) => a.tipo === b.tipo && a.vida === b.vida && String(FICHAS[a.id]) === String(FICHAS[b.id]);
   function comparar(c, certo) {
@@ -36,7 +39,7 @@ const Diarios = (() => {
   }
   function monstro(data) {
     // Rabbit e Chicken têm a mesma ficha: a resposta nunca pode ser um monstro com gêmeo.
-    const certo = doDia(CRIATURAS.filter(c => c.fama <= 2 && !CRIATURAS.some(o => o !== c && iguaisNaFicha(c, o))), 'monstro', data);
+    const lista = daEpoca(CRIATURAS, data), certo = doDia(lista.filter(c => c.fama <= 2 && !lista.some(o => o !== c && iguaisNaFicha(c, o))), 'monstro', data);
     return {
       certo, total: 8, chutes: [],
       avaliar(id) {
@@ -67,8 +70,8 @@ const Diarios = (() => {
 
   // ---------- grupos ----------
   function grupos(data) {
-    const sorte = sorteioFixo(`grupos${data}`), do_ = jeito => embaralhar(LIGACOES.filter(l => l[0] === jeito), sorte);
-    const conhecido = new Set(ITENS.filter(i => i.fama <= 2).map(i => i.id));
+    const conhecido = new Set(daEpoca(ITENS, data).filter(i => i.fama <= 2).map(i => i.id)), ligacoes = LIGACOES.filter(l => !(l[3] > data) && l[2].filter(id => conhecido.has(id)).length >= 4);
+    const sorte = sorteioFixo(`grupos${data}`), do_ = jeito => embaralhar(ligacoes.filter(l => l[0] === jeito), sorte);
     let certo;
     // Cada item serve em um só dos quatro grupos: a solução é única.
     while (!certo) {
@@ -100,7 +103,7 @@ const Diarios = (() => {
     const n = edicao(data), sorte = sorteioFixo(`fila${data}`), pergunta = PERGUNTAS[((n - 1) % 3 + 3) % 3], { valor } = pergunta;
     const certo = [];
     // Vizinhos com pelo menos 25% de diferença, para não virar cara ou coroa.
-    for (const c of embaralhar(pergunta.lista.filter(x => x.fama <= 2 && valor(x) > 0), sorte))
+    for (const c of embaralhar(daEpoca(pergunta.lista, data).filter(x => x.fama <= 2 && valor(x) > 0), sorte))
       if (certo.length < 6 && certo.every(o => Math.max(valor(c), valor(o)) / Math.min(valor(c), valor(o)) >= 1.25)) certo.push(c);
     certo.sort((a, b) => valor(a) - valor(b));
     const ids = certo.map(c => c.id); let ordem;
@@ -135,7 +138,7 @@ const Diarios = (() => {
     };
     p.jogar = j => {
       const r = fazer(j); if (!r) return null;
-      guardar(p); if (p.acabou) contarDia(p.data);
+      guardar(p); if (p.acabou) { contarDia(p.data); registrar(p); }
       return r;
     };
     const antes = guardado(data)[tipo];
@@ -152,6 +155,26 @@ const Diarios = (() => {
     return Number.isInteger(s?.n) && (faz === 0 || faz === 1) ? s.n : 0;
   }
 
+  // Estatísticas de cada desafio. vezes[n]: quantas vitórias vieram na chance n + 1 (nos Grupos, com n erros).
+  const inteiro = n => Number.isInteger(n) && n > 0 ? n : 0;
+  function lerNumeros(tipo) {
+    const s = ler('diarios-numeros')?.[tipo];
+    return { jogos: inteiro(s?.jogos), seguidas: inteiro(s?.seguidas), melhor: inteiro(s?.melhor), ultimo: s?.ultimo, vezes: Array.isArray(s?.vezes) ? Array.from(s.vezes, inteiro) : [] };
+  }
+  function registrar(p) {
+    const s = lerNumeros(p.tipo); if (dia(s.ultimo) >= dia(p.data)) return;
+    const n = p.tipo === 'grupos' ? p.erros : p.jogadas.length - 1;
+    s.jogos++; s.seguidas = p.acertou ? (dia(p.data) - dia(s.ultimo) === 1 ? s.seguidas : 0) + 1 : 0; s.melhor = Math.max(s.melhor, s.seguidas); s.ultimo = p.data;
+    if (p.acertou) s.vezes[n] = (s.vezes[n] ?? 0) + 1;
+    const todos = ler('diarios-numeros'); gravar('diarios-numeros', { ...(todos && typeof todos === 'object' && !Array.isArray(todos) ? todos : {}), [p.tipo]: s });
+  }
+  function numeros(tipo, data = hoje()) {
+    // Quem terminou antes de existir estatística entra agora; repetido não conta.
+    const p = abrir(tipo, data); if (p.acabou) registrar(p);
+    const s = lerNumeros(tipo), vezes = Array.from({ length: p.total }, (_, n) => s.vezes[n] ?? 0);
+    return { jogos: s.jogos, vitorias: vezes.reduce((a, b) => a + b, 0), seguidas: dia(data) - dia(s.ultimo) <= 1 ? s.seguidas : 0, melhor: s.melhor, vezes };
+  }
+
   // De 0 a 100, pelo que sobrou de chance. O placar do dia soma os quatro.
   const nota = p => p.acertou ? Math.round(100 * (p.total - (p.tipo === 'grupos' ? p.erros : p.jogadas.length - 1)) / p.total) : 0;
   const notas = (data = hoje()) => Object.fromEntries(TIPOS.map(t => abrir(t, data)).filter(p => p.acabou).map(p => [p.tipo, nota(p)]));
@@ -164,5 +187,5 @@ const Diarios = (() => {
     const linhas = p.marcas.map(m => [...m].map(c => QUADRO[c]).join(''));
     return `Diário do Aventureiro nº ${edicao(p.data)}\n${NOMES[p.tipo]}: ${placar(p)}\n${linhas.join(p.tipo === 'lugar' ? '' : '\n')}`;
   }
-  return { TIPOS, NOMES, abrir, edicao, seguidos, texto, placar, notas };
+  return { TIPOS, NOMES, abrir, edicao, seguidos, texto, placar, notas, numeros };
 })();

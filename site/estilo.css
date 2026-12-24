@@ -293,8 +293,10 @@ footer{position:fixed;left:0;right:0;bottom:0;height:24px;padding:0 14px;display
 .jogando footer,#atalhos{display:none}
 
 /* tela em pé: o monitor vira a tela inteira na rodada */
-.empe #atalhos{position:fixed;left:0;right:0;bottom:38px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
-.empe #atalhos>*{padding:14px 8px;text-align:center;font:400 22px/1 var(--marca);color:#1b2340;background:#ffe979}
+#som{position:fixed;right:12px;top:12px;padding:7px 14px 9px;font:400 20px/1 var(--marca);color:#1b2340;background:#ffe979;box-shadow:2px 5px 8px #060c2180;rotate:1.5deg}
+.mudo{text-decoration:line-through;opacity:.8}.empe #som{display:none}
+.empe #atalhos{position:fixed;left:0;right:0;bottom:38px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
+.empe #atalhos>*{padding:14px 2px;text-align:center;font:400 19px/1 var(--marca);color:#1b2340;background:#ffe979}
 .empe.jogando #atalhos{display:none}
 .empe footer{height:38px;text-align:center;font-size:11px;line-height:1.150}
 .empe #teclado,.empe #figurinhas{display:none}
