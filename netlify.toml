@@ -1,0 +1,10 @@
+# No Netlify: Add new project > Import from GitHub > Tibiagame > Deploy. O resto já está aqui.
+[build]
+  publish = "site"
+  # Teste que falha segura a publicação: o site no ar continua o anterior.
+  command = "cd site && for t in teste*.mjs; do node $t || exit 1; done"
+  # Só publica quando o site mudou de verdade.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"
