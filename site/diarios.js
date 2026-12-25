@@ -1,6 +1,6 @@
 // Os desafios do dia dentro do monitor. Regras em diarios-regras.js; o Lugar usa a tela de mapa.js. Quem abre e fecha é tela.js.
 const JogoDiario = (() => {
-  const RESUMO = { monstro: 'Oito chutes para achar o monstro.', lugar: 'Um pedaço de mapa. Onde fica?', grupos: 'Dezesseis itens, quatro grupos.', fila: 'Seis para pôr em ordem.', reliquia: 'Começa borrada. Seis chutes.', bau: 'Junte por tipo e por evento.', tempo: 'O que chegou primeiro?', prova: 'Cinco perguntas. Passa com três.' };
+  const RESUMO = { monstro: 'Oito chutes para achar o monstro.', lugar: 'Um pedaço de mapa. Onde fica?', grupos: 'Dezesseis itens, quatro grupos.', fila: 'Seis para pôr em ordem.', reliquia: 'Qual peça é essa? Seis chutes.', bau: 'Junte por tipo e por evento.', tempo: 'O que chegou primeiro?', prova: 'Cinco perguntas. Passa com três.' };
   const CURTO = { monstro: 'Monstro', lugar: 'Lugar', grupos: 'Grupos', fila: 'Fila', reliquia: 'Relíquia', bau: 'Baú', tempo: 'Tempo', prova: 'Prova' };
   const NIVEIS = ['Trivial', 'Fácil', 'Médio', 'Difícil', 'Chefe'], COLUNAS = ['Família', 'Vida', 'Experiência', 'Fraqueza', 'Dificuldade'];
   const num = n => n.toLocaleString('pt-BR'), falado = { igual: 'igual', perto: 'perto', nao: 'diferente' };
@@ -115,13 +115,13 @@ const JogoDiario = (() => {
   // ---------- relíquia ----------
   function telaReliquia() {
     moldura('', `<div class="achado"><div class="nicho"></div><div class="pista">${formulario('Nome em inglês')}<ul class="dicas" aria-live="polite"></ul><ol class="tentou" aria-label="Seus chutes"></ol></div></div>`);
-    const nicho = $('.nicho');
+    const nicho = $('.nicho'), outfit = p.certo.tipo === 'outfit';
     function desenhar() {
       const n = p.chutes.length;
       $('.lado').textContent = `Chute ${n + (p.acabou ? 0 : 1)} de 6`;
-      // Quatro níveis de borrado, dois chutes no mais nítido.
-      op.retrato(nicho, p.certo.img, p.acabou ? null : [1, .7, .4, .1, .1, .1][n]);
-      $('.dicas').innerHTML = n ? p.dicas.map(([a, b]) => `<li><b>${a}</b> ${b ?? op.tiposRubinot[p.certo.tipo]}</li>`).join('') : '<li>É uma relíquia ou um outfit do RubinOT. Cada erro deixa a imagem mais nítida e solta uma dica.</li>';
+      // A cada erro, a relíquia acende mais cores e o outfit fica mais nítido.
+      op.retrato(nicho, p.certo.img, p.acabou ? 1 : n / 5, !p.acabou && !outfit);
+      $('.dicas').innerHTML = n ? p.dicas.map(([a, b]) => `<li><b>${a}</b> ${b ?? op.tiposRubinot[p.certo.tipo]}</li>`).join('') : `<li>${outfit ? 'É um outfit do RubinOT. Cada erro deixa a imagem mais nítida e solta uma dica.' : 'É uma relíquia do RubinOT. Cada erro acende mais cores e solta uma dica.'}</li>`;
       $('.tentou').innerHTML = p.chutes.map(({ c, nota }) => `<li class="${nota}">${figura(c.img)}<b>${c.nome}</b><span>${{ igual: 'é essa', perto: 'mesmo tipo', nao: 'outro tipo' }[nota]}</span></li>`).join('');
       pintarFiguras();
     }

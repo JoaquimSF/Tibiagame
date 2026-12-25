@@ -2,7 +2,7 @@
 // Uso: node gerar-rubinot.mjs pasta [--conferencia]. A pasta tem linhas.json (tabelas da RubinOT Wiki: l, nome, desc, data, imgs)
 // e recortes.json (arquivo -> { w, h, cores, img }): o primeiro quadro de cada imagem recortado num navegador e a média [r, g, b, a] de uma grade 8x8.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { entrega } from './contorno.mjs';
+import { entrega, marcarSombras } from './contorno.mjs';
 const pasta = process.argv[2], ler = f => JSON.parse(readFileSync(`${pasta}/${f}`, 'utf8'));
 const linhas = ler('linhas.json'), recortes = ler('recortes.json');
 
@@ -73,8 +73,7 @@ function escreverDica(chama, de, conta, data, nome) {
   return frases.find(f => f && !entrega(f, nome)) + quando;
 }
 
-// Aqui o item aparece colorido e embaçado, então quem confunde é a cor, não o contorno.
-const diferenca = (a, b) => a.reduce((s, c, i) => s + Math.abs(c - b[i]), 0) / a.length, PARECIDO = 16;
+const diferenca = (a, b) => a.reduce((s, c, i) => s + Math.abs(c - b[i]), 0) / a.length;
 const itens = [];
 function por(o, r) {
   if (!r?.img) return console.warn('sem imagem:', o.nome);
@@ -98,7 +97,7 @@ for (const [f, nome, de, data, conta, fama] of CHEFES)
 por({ nome: 'Rubini Coin', tipo: 'moeda', fama: 1, dica: 'Moeda azul, usada na Store e negociada no market.' }, recortes['items__rubinot__rubini-coins.png']);
 
 itens.forEach((i, n) => { i.id = n + 1; });
-for (const a of itens) a.parecidos = itens.filter(b => b !== a && diferenca(a.cores, b.cores) < PARECIDO).map(b => b.id);
+marcarSombras(itens);
 writeFileSync(new URL('../rubinot.js', import.meta.url), `// Gerado por ferramentas/gerar-rubinot.mjs. Dados e imagens: RubinOT Wiki (wiki.rubinot.com), RubinOT da D'FATO GAMES.\nconst RUBINOT = [\n${itens.map(({ cores, ...i }) => JSON.stringify({ id: i.id, ...i })).join(',\n')}\n];\n`);
 console.log(itens.length, 'itens; por fama:', [1, 2, 3].map(f => itens.filter(i => i.fama === f).length).join(' '), JSON.stringify(Object.groupBy(itens, i => i.tipo), (k, v) => Array.isArray(v) ? v.length : v));
 

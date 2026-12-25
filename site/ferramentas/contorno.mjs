@@ -1,4 +1,5 @@
 // O que os geradores de itens e de criaturas têm em comum: contorno do GIF, comparação e texto das dicas.
+import { inflateSync } from 'node:zlib';
 export const IGUAL = 0.97, PARECIDO = 0.85;
 export const simples = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const entrega = (texto, nome) => simples(nome).split(/[^a-z]+/).some(p => p.length > 2 && !['the', 'and'].includes(p) && simples(texto).includes(p));
@@ -60,4 +61,27 @@ export function semelhanca(a, b) {
     melhor = Math.max(melhor, comuns / (a.size + b.size - comuns));
   }
   return melhor;
+}
+// O mesmo contorno, para PNG de 8 bits com transparência, como o navegador salva.
+export function contornoPng(png) {
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20), partes = [];
+  if (String([...png.subarray(24, 29)]) !== '8,6,0,0,0') throw new Error('PNG fora do formato esperado');
+  for (let p = 8; p < png.length; p += 12 + png.readUInt32BE(p)) if (png.toString('latin1', p + 4, p + 8) === 'IDAT') partes.push(png.subarray(p + 8, p + 8 + png.readUInt32BE(p)));
+  const d = inflateSync(Buffer.concat(partes)), passo = w * 4 + 1, pixels = [];
+  for (let y = 0; y < h; y++) for (let i = 1; i < passo; i++) {
+    const k = y * passo + i, a = i > 4 ? d[k - 4] : 0, b = y ? d[k - passo] : 0, c = i > 4 && y ? d[k - passo - 4] : 0;
+    const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+    d[k] += [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][d[y * passo]];
+    if (i % 4 === 0 && d[k] > 95) pixels.push([i / 4 - 1, y]);
+  }
+  const mx = Math.min(...pixels.map(q => q[0])), my = Math.min(...pixels.map(q => q[1]));
+  return new Set(pixels.map(([x, y]) => (x - mx) * 100 + y - my));
+}
+// Quem confunde na sombra (parecidos, não caem juntos nas opções) e quem tem a mesma sombra (iguais, vale escrever qualquer um).
+export function marcarSombras(itens) {
+  const formas = new Map(itens.map(i => [i, contornoPng(Buffer.from(i.img.split(',')[1], 'base64'))]));
+  for (const a of itens) {
+    const p = itens.filter(b => b !== a && parecido(formas.get(a), formas.get(b))), iguais = p.filter(b => semelhanca(formas.get(a), formas.get(b)) >= IGUAL);
+    a.parecidos = p.map(b => b.id); delete a.iguais; if (iguais.length) a.iguais = iguais.map(b => b.id);
+  }
 }

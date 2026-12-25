@@ -41,7 +41,7 @@
   const limparEsperas = () => { esperas.forEach(clearTimeout); esperas = []; clearInterval(relogio); };
   const avisar = t => { $('#aviso').textContent = t; };
   const noMapa = () => config.jogo === 'mapa';
-  const noPreco = () => config.jogo === 'preco', noQuiz = () => config.jogo === 'quiz', embacado = () => /rubinot|outfit/.test(config.jogo), doRubi = j => /rubinot|quiz/.test(j), semEscrita = () => noMapa() || noPreco() || noQuiz();
+  const noPreco = () => config.jogo === 'preco', noQuiz = () => config.jogo === 'quiz', embacado = () => /outfit/.test(config.jogo), noPortal = () => /rubinot|outfit/.test(config.jogo), doRubi = j => /rubinot|quiz/.test(j), semEscrita = () => noMapa() || noPreco() || noQuiz();
   const escrevendo = () => config.resposta === 'escrever' && !semEscrita();
   const gp = n => `${n.toLocaleString('pt-BR')} gp`;
 
@@ -67,26 +67,41 @@
     const c = document.createElement('canvas'); c.width = a.w; c.height = a.h;
     c.style.width = `${a.w * z}px`; c.style.height = `${a.h * z}px`;
     const x = c.getContext('2d'); x.drawImage(a.c, -a.x, -a.y);
-    if (sombra) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0a1122'; x.fillRect(0, 0, a.w, a.h); }
+    if (sombra) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0a1122'; x.fillRect(0, 0, a.w, a.h); x.globalCompositeOperation = 'source-over'; }
     return c;
   }
-  // Relíquias e outfits começam em quadradões, que vão afinando com o tempo: muita mochila e muito outfit têm a mesma sombra.
-  function embacar(c, a, parte) {
-    const n = parte > .75 ? 6 : parte > .5 ? 8 : parte > .25 ? 11 : 15, k = n / Math.max(a.w, a.h), w = Math.max(1, Math.round(a.w * k)), h = Math.max(1, Math.round(a.h * k));
+  // Outfits começam em quadradões, que vão afinando: muitos têm a mesma sombra. nitidez vai de 0 (6 quadrados) a 1 (o desenho inteiro).
+  function embacar(c, a, nitidez) {
+    const cheio = Math.max(a.w, a.h), n = Math.round(6 * (cheio / 6) ** nitidez), k = n / cheio, w = Math.max(1, Math.round(a.w * k)), h = Math.max(1, Math.round(a.h * k));
     if (c.dataset.n === String(n)) return;
     c.dataset.n = n;
+    if (nitidez >= 1) { const y = c.getContext('2d'); y.clearRect(0, 0, c.width, c.height); y.drawImage(a.c, -a.x, -a.y); return; }
     const p = document.createElement('canvas'), x = p.getContext('2d'), y = c.getContext('2d'); p.width = w; p.height = h;
     x.imageSmoothingQuality = 'high'; x.drawImage(a.c, a.x, a.y, a.w, a.h, 0, 0, w, h);
     // Borda meio transparente vira quadrado cheio ou some, como no pixel de verdade.
     const d = x.getImageData(0, 0, w, h); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 95 ? 255 : 0; x.putImageData(d, 0, 0);
     y.clearRect(0, 0, c.width, c.height); y.imageSmoothingEnabled = false; y.drawImage(p, 0, 0, c.width, c.height);
   }
+  // Relíquias começam na sombra e vão acendendo pixels coloridos, espalhados e sempre na mesma ordem. parte: quanto do desenho já acendeu.
+  function colorir(c, a, parte) {
+    const n = parte.toFixed(2); if (c.dataset.n === n) return;
+    c.dataset.n = n;
+    // Desenho grande acende em blocos, senão vira chuvisco.
+    const x = c.getContext('2d'), lado = Math.max(1, Math.round(Math.max(a.w, a.h) / 32));
+    x.clearRect(0, 0, a.w, a.h); x.drawImage(a.c, -a.x, -a.y);
+    const d = x.getImageData(0, 0, a.w, a.h);
+    for (let i = 0; i < a.w * a.h; i++) {
+      const sorte = Math.sin(Math.floor(i % a.w / lado) * 12.9898 + Math.floor(i / a.w / lado) * 78.233) * 43758.5453;
+      if (sorte - Math.floor(sorte) >= parte) d.data.set([10, 17, 34], i * 4);
+    }
+    x.putImageData(d, 0, 0);
+  }
   const cabe = (a, w, h, max = 20) => Math.max(1, Math.min(max, Math.floor(Math.min(w / a.w, h / a.h))));
   async function por(em, src, w, h, sombra, max) { const a = await carregar(src); em.append(pintar(a, cabe(a, w, h, max), sombra)); }
 
-  // Uma figura só, do tamanho do lugar. parte: quanto embaça, como em embacar; null mostra limpa.
-  async function retrato(em, src, parte) {
-    const a = await carregar(src), c = pintar(a, cabe(a, em.clientWidth * .72, em.clientHeight * .74, 18)); if (parte !== null) embacar(c, a, parte); em.replaceChildren(c);
+  // Uma figura só, do tamanho do lugar: acendendo as cores (relíquia) ou com a nitidez de embacar (outfit).
+  async function retrato(em, src, nitidez, cores) {
+    const a = await carregar(src), c = pintar(a, cabe(a, em.clientWidth * .72, em.clientHeight * .74, 18)); if (cores) colorir(c, a, nitidez * CORES.facil); else embacar(c, a, nitidez); em.replaceChildren(c);
   }
 
   // ---------- câmera ----------
@@ -187,7 +202,7 @@
     if (noMapa()) { e.textContent = `Cinco lugares por partida. O mapa em volta de você vai abrindo: marque no mapa do mundo onde é. ${NIVEIS_MAPA[config.dificuldade].descricao}`; return; }
     if (noPreco()) { e.textContent = `Três itens, e um vale mais que os outros. O valor é o do NPC que paga melhor. ${MODOS[config.modo].descricao}`; return; }
     if (noQuiz()) { e.textContent = `Eventos, datas, bosses, sistemas e itens do RubinOT. ${MODOS[config.modo].descricao}${config.ajudas ? ' Ajuda usada corta os pontos pela metade.' : ''}`; return; }
-    e.textContent = [config.jogo === 'outfitrubinot' && 'Só outfits do RubinOT.', config.jogo === 'rubinot' && 'Só o que existe no RubinOT.', embacado() && 'A imagem começa borrada e vai ficando nítida.', MODOS[config.modo].descricao, RESPOSTAS[config.resposta].descricao, config.ajudas && 'Ajuda usada corta os pontos pela metade.'].filter(Boolean).join(' ');
+    e.textContent = [config.jogo === 'outfitrubinot' && 'Só outfits do RubinOT.', config.jogo === 'rubinot' && 'Só o que existe no RubinOT. Começa na sombra e as cores vão acendendo.', embacado() && `A imagem começa borrada e ${{ facil: 'fica nítida antes do fim.', medio: 'clareia quase toda.', dificil: 'só clareia um pouco.' }[config.dificuldade]}`, MODOS[config.modo].descricao, RESPOSTAS[config.resposta].descricao, config.ajudas && 'Ajuda usada corta os pontos pela metade.'].filter(Boolean).join(' ');
   }
 
   function inicio() {
@@ -236,7 +251,7 @@
       return;
     }
     if (noQuiz()) { em.replaceChildren(pintar(a, z)); if (mov) depois(3500, () => { if (em.isConnected) amostra(); }); return; }
-    const c = pintar(a, z, !embacado()); if (embacado()) embacar(c, a, 1);
+    const c = pintar(a, z, !embacado()); if (embacado()) embacar(c, a, 0);
     em.replaceChildren(c);
     if (!mov) return;
     depois(2300, () => { if (em.isConnected) em.replaceChildren(pintar(a, z)); });
@@ -281,7 +296,7 @@
     imagem.innerHTML = `<div class="rodada"><header class="topo"><span class="credito">Crédito <b id="seg"></b></span><span>${p.total ? `${JOGO[config.jogo].um} <b>${p.rodada}</b> de ${p.total}` : `${JOGO[config.jogo].um} <b>${p.rodada}</b>`}</span>
         ${p.vidas !== null ? `<span>Vidas <b id="vidas">${p.vidas}</b></span>` : ''}<span class="direita">Seguidas <b>${p.sequencia}</b></span><span>Pontos <b>${p.pontos}</b></span><button class="sair" data-sair>Sair</button></header>
       <div class="tempo"><i></i></div>
-      ${noPreco() ? `<div class="palco balcao">${p.opcoes.map((o, n) => `<button class="oferta" data-op="${n}"><kbd>${n + 1}</kbd><span class="arte"></span><strong>${esc(o)}</strong><b class="etiqueta">? gp</b></button>`).join('')}</div><div class="respostas"><p class="pergunta">Qual vale mais?</p></div></div>` : `<div class="palco ${noQuiz() ? 'quiz' : config.jogo === 'outfit' ? 'portal pedra' : embacado() ? 'portal' : ''}"><p class="dica"></p>${noQuiz() ? `<h2 class="enunciado">${esc(item.pergunta)}</h2>` : ''}<div class="alvo" ${noQuiz() ? 'aria-hidden="true"' : `role="img" aria-label="${embacado() ? 'Imagem borrada' : 'Silhueta'}"`}></div><div class="ajudas">${minhasAjudas().map((a, n) => `<button class="b" data-ajuda="${a}" ${p.ajudasRestantes[a] ? '' : 'disabled'}>${AJUDAS[a]} <kbd>F${n + 1}</kbd></button>`).join('')}</div></div>
+      ${noPreco() ? `<div class="palco balcao">${p.opcoes.map((o, n) => `<button class="oferta" data-op="${n}"><kbd>${n + 1}</kbd><span class="arte"></span><strong>${esc(o)}</strong><b class="etiqueta">? gp</b></button>`).join('')}</div><div class="respostas"><p class="pergunta">Qual vale mais?</p></div></div>` : `<div class="palco ${noQuiz() ? 'quiz' : config.jogo === 'outfit' ? 'portal pedra' : noPortal() ? 'portal' : ''}"><p class="dica"></p>${noQuiz() ? `<h2 class="enunciado">${esc(item.pergunta)}</h2>` : ''}<div class="alvo" ${noQuiz() ? 'aria-hidden="true"' : `role="img" aria-label="${embacado() ? 'Imagem borrada' : 'Silhueta'}"`}></div><div class="ajudas">${minhasAjudas().map((a, n) => `<button class="b" data-ajuda="${a}" ${p.ajudasRestantes[a] ? '' : 'disabled'}>${AJUDAS[a]} <kbd>F${n + 1}</kbd></button>`).join('')}</div></div>
       <div class="respostas">${escrevendo()
         ? `<form class="digitar"><input id="campo" aria-label="${JOGO[config.jogo].campo}" placeholder="Nome em inglês" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b">Enviar</button><p id="tentativas">${p.tentativas} tentativas</p></form>`
         : p.opcoes.map((o, n) => `<button class="nome" data-op="${n}"><kbd>${n + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`}`;
@@ -304,7 +319,7 @@
       }, 100);
     });
   }
-  const escala = a => { const palco = $('.palco'); return cabe(a, palco.clientWidth * (noQuiz() ? .24 : .46), embacado() ? palco.clientHeight * .74 : palco.clientHeight - 24, noQuiz() ? 8 : 18); };
+  const escala = a => { const palco = $('.palco'); return cabe(a, palco.clientWidth * (noQuiz() ? .24 : .46), noPortal() ? palco.clientHeight * .74 : palco.clientHeight - 24, noQuiz() ? 8 : 18); };
   async function pintarOfertas() {
     for (const b of tela.querySelectorAll('.oferta')) {
       const a = await carregar(porNome(partida.opcoes[b.dataset.op]).img), em = $('.arte', b);
@@ -320,9 +335,13 @@
       depois(mov ? 660 : 0, () => { e.textContent = gp(preco); });
     }
   }
+  // Até onde o outfit clareia e quanto da relíquia acende. Chegam lá com 80% do tempo, para sobrar um pouco para responder.
+  const NITIDEZ = { facil: 1, medio: .8, dificil: .6 }, CORES = { facil: .5, medio: .4, dificil: .3 };
   function mostrarTempo() {
     const parte = Math.max(0, resta / partida.tempo);
-    if (embacado() && !partida.respondida) embacar($('.alvo canvas'), partida.arte, parte);
+    const andou = Math.min(1, (1 - parte) / .8), c = $('.alvo canvas');
+    if (embacado() && !partida.respondida) embacar(c, partida.arte, Math.round(10 * NITIDEZ[config.dificuldade] * andou) / 10);
+    if (config.jogo === 'rubinot' && !partida.respondida) colorir(c, partida.arte, CORES[config.dificuldade] * andou);
     $('.tempo i').style.transform = `scaleX(${parte})`;
     $('#seg').textContent = `0:${String(Math.max(0, Math.ceil(resta / 1000))).padStart(2, '0')}`;
     tela.classList.toggle('acabando', parte <= .25);

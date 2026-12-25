@@ -26,6 +26,13 @@ for (const [jogo, lista, minimo] of [['rubinot', RUBINOT, 300], ['outfit', OUTFI
   }
 }
 
+// Relíquia começa na sombra: com sombra igual vale qualquer um dos nomes
+for (const a of RUBINOT) for (const id of a.iguais ?? []) {
+  const b = RUBINOT.find(i => i.id === id);
+  assert(a.parecidos.includes(id) && b.iguais.includes(a.id), a.nome); assert.equal(conferirNome(b.nome, a, RUBINOT), 'certo');
+}
+assert(RUBINOT.find(i => i.nome === 'Dark Horse').iguais.length);
+
 // Perguntas: quatro respostas diferentes, figura que não entrega a resposta, níveis com pergunta de sobra
 assert.equal(new Set(PERGUNTAS.map(q => q.pergunta)).size, PERGUNTAS.length); assert.equal(new Set(PERGUNTAS.map(q => q.id)).size, PERGUNTAS.length);
 for (const q of PERGUNTAS) {
